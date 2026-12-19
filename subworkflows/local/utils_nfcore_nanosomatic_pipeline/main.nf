@@ -91,24 +91,11 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through params.input
     //
 
+    // One row per tumour sample. A sample with a normal BAM is run as matched (meta.matched),
+    // one without as tumour-only. Missing BAM indexes default to <bam>.bai.
     channel
         .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
-        .map {
-            meta, fastq_1, fastq_2 ->
-                if (!fastq_2) {
-                    return [ meta.id, meta + [ single_end:true ], [ fastq_1 ] ]
-                } else {
-                    return [ meta.id, meta + [ single_end:false ], [ fastq_1, fastq_2 ] ]
-                }
-        }
-        .groupTuple()
-        .map { samplesheet ->
-            validateInputSamplesheet(samplesheet)
-        }
-        .map {
-            meta, fastqs ->
-                return [ meta, fastqs.flatten() ]
-        }
+        .map { row -> validateInputSamplesheet(row) }
         .set { ch_samplesheet }
 
     emit:
@@ -171,22 +158,70 @@ workflow PIPELINE_COMPLETION {
 //
 def validateInputParameters() {
     genomeExistsError()
+    // main.nf fills params.fasta from --genome after this file is included, and included files
+    // keep their own copy of params, so look the --genome value up here too.
+    def fasta = params.containsKey('fasta') ? params.fasta : getGenomeAttribute('fasta')
+    if (!fasta) {
+        error("A reference genome is required: use --fasta <genome.fa> or --genome <igenomes key>.")
+    }
+    def callers = svCallers()
+    def unknown = callers - ['nanomonsv', 'savana', 'severus']
+    if (unknown) {
+        error("Unknown --sv_callers: ${unknown.join(', ')}. Choose from nanomonsv, savana, severus.")
+    }
+    if (!callers) {
+        error("--sv_callers is empty: choose one or more of nanomonsv, savana, severus.")
+    }
+    if (callers.size() == 1) {
+        log.warn("Only one SV caller (--sv_callers ${callers[0]}): no consensus call set is made without short-read calls.")
+    }
+    if (params.unmatched_normal_nanomonsv && !params.unmatched_normal_bam) {
+        error("--unmatched_normal_nanomonsv needs --unmatched_normal_bam (nanomonsv reads the control BAM as well as its parsed files).")
+    }
+    if (params.simple_repeat_bed && !params.simple_repeat_bed.toString().endsWith('.gz')) {
+        error("--simple_repeat_bed must be bgzipped and tabix-indexed (.bed.gz with .bed.gz.tbi).")
+    }
 }
 
 //
-// Validate channels from input samplesheet
+// List of the SV callers to run (--sv_callers)
 //
-def validateInputSamplesheet(input) {
-    def (metas, fastqs) = input[1..2]
+def svCallers() {
+    return params.sv_callers.toString().tokenize(',')*.trim()*.toLowerCase().unique()
+}
 
-    // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
-    def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size == 1
-    if (!endedness_ok) {
-        error("Please check input samplesheet -> Multiple runs of a sample must be of the same datatype i.e. single-end or paired-end: ${metas[0].id}")
+//
+// A BAM's index: the samplesheet's, or <bam>.bai
+//
+def bamIndex(meta, bam, bai, label) {
+    if (bai) {
+        return bai
+    }
+    def default_bai = file("${bam}.bai")
+    if (!default_bai.exists()) {
+        error("Sample ${meta.id}: no ${label} BAM index. Add a ${label}_bai column, or create ${default_bai}.")
+    }
+    return default_bai
+}
+
+//
+// Validate one samplesheet row; fill in default BAM indexes and meta.matched
+//
+def validateInputSamplesheet(row) {
+    def (meta, tumour_bam, tumour_bai, normal_bam, normal_bai, phased_vcf, sr_somatic_vcf, sr_germline_vcf) = row
+
+    tumour_bai = bamIndex(meta, tumour_bam, tumour_bai, 'tumour')
+    if (normal_bam) {
+        normal_bai = bamIndex(meta, normal_bam, normal_bai, 'normal')
+        // The callers stage both BAMs in one folder
+        if (tumour_bam.name == normal_bam.name) {
+            error("Sample ${meta.id}: the tumour and normal BAMs have the same file name (${tumour_bam.name}); rename one of them.")
+        }
     }
 
-    return [ metas[0], fastqs ]
+    return [meta + [matched: normal_bam ? true : false], tumour_bam, tumour_bai, normal_bam ?: [], normal_bai ?: [], phased_vcf ?: [], sr_somatic_vcf ?: [], sr_germline_vcf ?: []]
 }
+
 //
 // Get attribute from genome config file e.g. fasta
 //
@@ -216,13 +251,15 @@ def genomeExistsError() {
 // Generate methods description for MultiQC
 //
 def toolCitationText() {
-    // TODO nf-core: Optionally add in-text citation tools to this list.
-    // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
-    // Uncomment function in methodsDescriptionText to render in MultiQC report
+    def callers = svCallers()
     def citation_text = [
             "Tools used in the workflow included:",
-            "FastQC (Andrews 2010),",
-            "MultiQC (Ewels et al. 2016)",
+            callers.contains('nanomonsv') ? "nanomonsv (Shiraishi et al. 2023)," : "",
+            callers.contains('savana') ? "SAVANA (Elrick et al. 2025)," : "",
+            callers.contains('severus') ? "Severus (Keskus et al. 2025)," : "",
+            "StructuralVariantAnnotation (Cameron et al. 2022),",
+            "BCFtools (Danecek et al. 2021)",
+            "and MultiQC (Ewels et al. 2016)",
             "."
         ].join(' ').trim()
 
@@ -230,11 +267,13 @@ def toolCitationText() {
 }
 
 def toolBibliographyText() {
-    // TODO nf-core: Optionally add bibliographic entries to this list.
-    // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "<li>Author (2023) Pub name, Journal, DOI</li>" : "",
-    // Uncomment function in methodsDescriptionText to render in MultiQC report
+    def callers = svCallers()
     def reference_text = [
-            "<li>Andrews S, (2010) FastQC, URL: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/).</li>",
+            callers.contains('nanomonsv') ? "<li>Shiraishi Y, et al. (2023) Precise characterization of somatic complex structural variations from tumor/control paired long-read sequencing data with nanomonsv. Nucleic Acids Research 51(14):e74. doi: 10.1093/nar/gkad526</li>" : "",
+            callers.contains('savana') ? "<li>Elrick H, et al. (2025) SAVANA: reliable analysis of somatic structural variants and copy number aberrations using long-read sequencing. Nature Methods. doi: 10.1038/s41592-025-02708-0</li>" : "",
+            callers.contains('severus') ? "<li>Keskus AG, et al. (2025) Severus detects somatic structural variation and complex rearrangements in cancer genomes using long-read sequencing. Nature Biotechnology. doi: 10.1038/s41587-025-02618-8</li>" : "",
+            "<li>Cameron DL, Dong R, Papenfuss AT. (2022) StructuralVariantAnnotation: a R/Bioconductor foundation for a caller-agnostic structural variant software ecosystem. Bioinformatics 38(7):2046-2048. doi: 10.1093/bioinformatics/btac042</li>",
+            "<li>Danecek P, et al. (2021) Twelve years of SAMtools and BCFtools. GigaScience 10(2):giab008. doi: 10.1093/gigascience/giab008</li>",
             "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics , 32(19), 3047–3048. doi: /10.1093/bioinformatics/btw354</li>"
         ].join(' ').trim()
 
@@ -265,9 +304,8 @@ def methodsDescriptionText(mqc_methods_yaml) {
     meta["tool_citations"] = ""
     meta["tool_bibliography"] = ""
 
-    // TODO nf-core: Only uncomment below if logic in toolCitationText/toolBibliographyText has been filled!
-    // meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
-    // meta["tool_bibliography"] = toolBibliographyText()
+    meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
+    meta["tool_bibliography"] = toolBibliographyText()
 
 
     def methods_text = mqc_methods_yaml.text

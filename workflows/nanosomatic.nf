@@ -3,12 +3,14 @@
     IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-include { FASTQC                 } from '../modules/nf-core/fastqc/main'
+include { SAMTOOLS_FAIDX         } from '../modules/nf-core/samtools/faidx/main'
+include { SV_CALLING             } from '../subworkflows/local/sv_calling/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_nanosomatic_pipeline'
+include { svCallers              } from '../subworkflows/local/utils_nfcore_nanosomatic_pipeline'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -19,7 +21,9 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_nano
 workflow NANOSOMATIC {
 
     take:
-    ch_samplesheet // channel: samplesheet read in from --input
+    ch_samplesheet // channel: [ meta, tumour_bam, tumour_bai, normal_bam, normal_bai, phased_vcf, sr_somatic_vcf, sr_germline_vcf ]
+    fasta          // string: reference FASTA
+    fasta_fai      // string: optional FASTA index (default: <fasta>.fai, made with samtools faidx if missing)
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -30,10 +34,42 @@ workflow NANOSOMATIC {
     def ch_versions = channel.empty()
     def ch_multiqc_files = channel.empty()
     //
-    // MODULE: Run FastQC
+    // Reference FASTA and its index
     //
-    FASTQC(ch_samplesheet)
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
+    // nanomonsv and Severus look for the index next to the FASTA, so it must be named <fasta>.fai
+    def ch_fasta_file = [[id: file(fasta).simpleName], file(fasta, checkIfExists: true)]
+    def fai = fasta_fai ? file(fasta_fai, checkIfExists: true) : file("${fasta}.fai")
+    if (fasta_fai && fai.name != "${file(fasta).name}.fai") {
+        error("--fasta_fai must be named after the FASTA (${file(fasta).name}.fai), not ${fai.name}.")
+    }
+    def ch_fasta
+    if (fai.exists()) {
+        ch_fasta = channel.value(ch_fasta_file + [fai])
+    } else {
+        SAMTOOLS_FAIDX(channel.value(ch_fasta_file + [[]]), false)
+        ch_fasta = SAMTOOLS_FAIDX.out.fai.map { _meta, index -> ch_fasta_file + [index] }.first()
+    }
+
+    //
+    // SUBWORKFLOW: Somatic SVs (nanomonsv, SAVANA, Severus) and their consensus
+    //
+    SV_CALLING(ch_samplesheet, ch_fasta, svCallers())
+
+    //
+    // Consensus calls of all samples in one file (header kept once)
+    //
+    SV_CALLING.out.consensus_txt
+        .map { _meta, txt -> txt }
+        .collectFile(name: 'cohort.consensus.somatic.svs.txt', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/svs/consensus")
+    SV_CALLING.out.consensus_bedpe
+        .map { _meta, bedpe -> bedpe }
+        .collectFile(name: 'cohort.consensus.somatic.svs.bedpe', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/svs/consensus")
+    SV_CALLING.out.consensus_sr_txt
+        .map { _meta, txt -> txt }
+        .collectFile(name: 'cohort.consensus_with_sr.somatic.svs.txt', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/svs/consensus_with_sr")
+    SV_CALLING.out.consensus_sr_bedpe
+        .map { _meta, bedpe -> bedpe }
+        .collectFile(name: 'cohort.consensus_with_sr.somatic.svs.bedpe', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/svs/consensus_with_sr")
 
     //
     // Collate and save software versions

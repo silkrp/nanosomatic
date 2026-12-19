@@ -8,23 +8,35 @@ nextflow_pipeline {
 
         when {
             params {
+                input  = TestData.samplesheet('samplesheet.csv', baseDir, launchDir)
                 outdir = "$outputDir"
             }
         }
 
         then {
-            // stable_path: All files + folders in ${params.outdir}/ with a stable path (including file name)
+            // stable_path: all files + folders in ${params.outdir}/ with a stable path (including file name)
             def stable_path = getAllFilesFromDir(params.outdir, relative: true, includeDir: true, ignore: ['pipeline_info/*.{html,json,txt}'])
-            // stable_content: All files in ${params.outdir}/ with stable content
+            // stable_content: all files in ${params.outdir}/ with stable content (see tests/.nftignore)
             def stable_content = getAllFilesFromDir(params.outdir, ignoreFile: 'tests/.nftignore')
-            assert workflow.success
+            def matched     = TestData.consensus("$outputDir/svs/consensus/MATCHED.consensus.somatic.svs.txt")
+            def tumour_only = TestData.consensus("$outputDir/svs/consensus/TUMOUR_ONLY.consensus.somatic.svs.txt")
+            def with_sr     = TestData.consensus("$outputDir/svs/consensus_with_sr/TUMOUR_ONLY.consensus_with_sr.somatic.svs.txt")
             assertAll(
+                { assert workflow.success },
+                // the somatic SVs of the test tumour (tests/data/make_test_data.py), in both samples
+                { assert [matched, tumour_only].every { svs -> TestData.hasSv(svs, 'DEL', 'chr1', 30000, 'chr1', 35000) } },
+                { assert [matched, tumour_only].every { svs -> TestData.hasSv(svs, 'INV', 'chr1', 60000, 'chr1', 70000) } },
+                { assert [matched, tumour_only].every { svs -> TestData.hasSv(svs, 'DUP', 'chr2', 40000, 'chr2', 43000) } },
+                { assert [matched, tumour_only].every { svs -> TestData.hasSv(svs, 'CTX', 'chr1', 110000, 'chr2', 100000) } },
+                // the germline deletion: removed by the matched normal, and by the panel of normals
+                // and short-read germline calls of the tumour-only sample
+                { assert ![matched, tumour_only].any { svs -> TestData.hasSv(svs, 'DEL', 'chr2', 120000, 'chr2', 122000) } },
+                // the short-read somatic deletion joins the long-read calls of the same deletion
+                { assert with_sr.find { sv -> TestData.hasSv([sv], 'DEL', 'chr1', 30000, 'chr1', 35000) }.CALLERS.contains('SHORT_READ') },
                 { assert snapshot(
-                    // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
+                    // versions, without the Nextflow version (tests may run on several Nextflow versions)
                     removeNextflowVersion("$outputDir/pipeline_info/nanosomatic_software_mqc_versions.yml"),
-                    // All stable path name, with a relative path
                     stable_path,
-                    // All files with stable contents
                     stable_content
                 ).match() }
             )

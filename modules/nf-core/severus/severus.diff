@@ -1,0 +1,55 @@
+Changes in component 'nf-core/severus'
+'modules/nf-core/severus/environment.yml' is unchanged
+Changes in 'severus/meta.yml':
+--- modules/nf-core/severus/meta.yml
++++ modules/nf-core/severus/meta.yml
+@@ -61,6 +61,16 @@
+         description: path to bed file for tandem repeat regions (must be ordered)
+         pattern: "*.bed"
+         ontologies: []
++  - - meta3:
++        type: map
++        description: |
++          Groovy Map containing panel of normals information
++          e.g. `[ id:'PoN_1000G_hg38' ]`
++    - pon:
++        type: file
++        description: Optional Severus panel of normals (--PON), for tumour-only samples
++        pattern: "*.{tsv,tsv.gz}"
++        ontologies: []
+ output:
+   log:
+     - - meta:
+
+Changes in 'severus/main.nf':
+--- modules/nf-core/severus/main.nf
++++ modules/nf-core/severus/main.nf
+@@ -13,6 +13,7 @@
+     input:
+     tuple val(meta), path(target_input), path(target_index), path(control_input), path(control_index), path(vcf)
+     tuple val(meta2), path(bed)
++    tuple val(meta3), path(pon)
+ 
+     output:
+     tuple val(meta), path("${prefix}/severus.log")                              , emit: log
+@@ -41,6 +42,7 @@
+     def control = control_input ? "--control-bam ${control_input}" : ""
+     def vntr_bed = bed ? "--vntr-bed ${bed}" : ""
+     def phasing_vcf = vcf ? "--phasing-vcf ${vcf}" : ""
++    def pon_arg = pon ? "--PON ${pon}" : ""
+     """
+     severus \\
+         $args \\
+@@ -49,6 +51,7 @@
+         $vntr_bed \\
+         $control \\
+         $phasing_vcf \\
++        $pon_arg \\
+         --out-dir ${prefix}
+     """
+ 
+
+'modules/nf-core/severus/tests/main.nf.test.snap' is unchanged
+'modules/nf-core/severus/tests/nextflow.config' is unchanged
+'modules/nf-core/severus/tests/main.nf.test' is unchanged
+************************************************************

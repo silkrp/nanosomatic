@@ -4,61 +4,106 @@
 
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+silkrp/nanosomatic calls somatic structural variants (SVs) in Oxford Nanopore whole-genome tumour BAMs, with or without a matched normal, using nanomonsv, SAVANA and Severus. It merges the three callers' somatic calls into one consensus call set per sample.
 
-## Samplesheet input
+## Samplesheet
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+Give the samplesheet with `--input`: a CSV with a header row and one row per tumour sample.
+
+```csv title="samplesheet.csv"
+sample,tumour_bam,tumour_bai,normal_bam,normal_bai,phased_vcf,sr_somatic_vcf,sr_germline_vcf
+PATIENT1_TUMOUR,/data/P1_T.bam,,/data/P1_N.bam,,,/data/P1.purple.sv.vcf.gz,
+GSC_LINE_1,/data/GSC1.bam,,,,/data/GSC1.phased.vcf.gz,/data/GSC1.purple.sv.vcf.gz,/data/GSC1.purple.sv.germline.vcf.gz
+```
+
+Only `sample` and `tumour_bam` are required; empty columns can be left out of the header.
+
+| Column            | Description                                                                                                                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample`          | Sample name, no spaces. Used for every output file name.                                                                                                                                                                         |
+| `tumour_bam`      | Tumour BAM, aligned to the reference given with `--fasta` / `--genome`.                                                                                                                                                          |
+| `tumour_bai`      | Tumour BAM index. Default: `<tumour_bam>.bai`.                                                                                                                                                                                   |
+| `normal_bam`      | Matched normal BAM. With it the sample is run as **matched**; without it as **tumour-only**. Its file name must differ from the tumour's.                                                                                         |
+| `normal_bai`      | Normal BAM index. Default: `<normal_bam>.bai`.                                                                                                                                                                                   |
+| `phased_vcf`      | Phased germline SNP VCF. Severus uses it (`--phasing-vcf`) for haplotype-specific calls; it is meant for BAMs haplotagged with the same VCF. SAVANA uses it for copy number in tumour-only samples. SV calls are made without it. |
+| `sr_somatic_vcf`  | Short-read somatic SV VCF (e.g. GRIPSS or PURPLE from oncoanalyser). Its PASS calls are added to a second consensus (`consensus_with_sr/`), labelled `SHORT_READ`.                                                               |
+| `sr_germline_vcf` | Short-read germline SV VCF. Tumour-only samples: long-read calls that match one of its SVs are removed as germline. Not used for matched samples.                                                                                 |
+
+## Matched and tumour-only samples
+
+|                     | Matched (with `normal_bam`)                                  | Tumour-only                                                                                     |
+| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| nanomonsv           | `parse` tumour and normal, `get` with the normal as control  | `get` with `--unmatched_normal_bam` as control (or no control if not given)                     |
+| SAVANA              | `savana run` with the normal, then `savana classify`         | `savana to` (tumour-only model)                                                                 |
+| Severus             | `--control-bam` normal; `somatic_SVs/severus_somatic.vcf`    | `--PON` from `--severus_pon`; `somatic_SVs/severus_somatic.vcf` (`all_SVs/` without a PON)     |
+| Filtering           | PASS calls                                                   | PASS calls, minus SVs in `--sv_pon` (`INFO/MUT_TYPE`) and in `sr_germline_vcf` (`INFO/SR_CALLS`) |
+
+Both kinds of sample can be in one samplesheet.
+
+### Panels of normals (tumour-only samples)
+
+`--sv_pon` is a gzipped, comma-separated file with one SV per line and no header:
+
+```
+chrom1,pos1,chrom2,pos2,ci1,ci2,svtype,frequency
+chr1,10023,chr1,10108,0,0,DEL,0
+```
+
+A call is germline when a panel SV joins the same chromosomes and the difference in first breakpoint plus the difference in length (or second breakpoint, for translocations) is at most 150 bp, with at most 50 bp of that from the length; or when it is within the panel SV's confidence intervals plus 150 bp. This is Severus's PON matching. The short-read germline calls are matched in the same way, with 50 bp in place of 150 bp.
+
+`--severus_pon` is Severus's own panel of normals (e.g. `PoN_1000G_hg38_extended.tsv.gz` from the Severus repository). Without it, Severus has no somatic call set for tumour-only samples, and all its PASS calls are used (then filtered with `--sv_pon`, if given).
+
+### Unmatched normal for nanomonsv
+
+For tumour-only samples, nanomonsv can compare against an unrelated normal sample (e.g. GIAB HG004, aligned the same way) with `--unmatched_normal_bam`. The pipeline parses it once (`nanomonsv parse`), which can take days for a whole genome. To reuse an earlier parse, give its prefix:
 
 ```bash
---input '[path to samplesheet file]'
+--unmatched_normal_bam /path/HG004.bam --unmatched_normal_nanomonsv /path/nanomonsv/hg004/hg004.normal
 ```
 
-### Multiple runs of the same sample
+The prefix is the path without the `.insertion.sorted.bed.gz`, `.deletion.sorted.bed.gz`, `.rearrangement.sorted.bedpe.gz` and `.bp_info.sorted.bed.gz` suffixes (and their `.tbi`).
 
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
+## Reference files
 
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
+| Parameter                   | Used by                    | Example                                                                                                                                                            |
+| --------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--fasta` / `--genome`      | all                        | the FASTA the BAMs were aligned to. Its index must be `<fasta>.fai` (made if missing).                                                                              |
+| `--simple_repeat_bed`       | nanomonsv                  | `human_GRCh38_simpleRepeat.bed.gz` (+ `.tbi`)                                                                                                                       |
+| `--nanomonsv_control_panel` | nanomonsv                  | prefix of the HPRC control panel, e.g. `.../hprc_year1_data_freeze_nanopore_guppy6_minimap2_2_24_merge_control_GRCh38`                                               |
+| `--savana_contigs`          | SAVANA                     | `contigs.chr.hg38.txt` (one contig per line)                                                                                                                       |
+| `--severus_vntr_bed`        | Severus                    | `human_GRCh38_no_alt_analysis_set.trf.bed`                                                                                                                          |
+| `--severus_pon`             | Severus, tumour-only       | `PoN_1000G_hg38_extended.tsv.gz`                                                                                                                                    |
+| `--sv_pon`                  | filtering, tumour-only     | `gnomad_1kg_hmf_with_svtypes_pon.tsv.gz`                                                                                                                            |
+
+All are optional, but the callers are more specific with them.
+
+## Choosing callers
+
+`--sv_callers` takes a comma-separated list, e.g. `--sv_callers nanomonsv,severus`. With one caller there is no consensus, unless a sample has short-read calls.
+
+## Consensus
+
+Calls of different callers are the same SV when both breakpoints are within `--sv_pos_tolerance` bp (default 100) and their lengths differ by at most `--sv_len_tolerance` bp (default 100). Every SV found by any caller is reported (`--sv_min_support 1`), and `SUPPORT` gives the number of callers (input files) that found it: filter on it for a stricter set (e.g. `SUPPORT >= 2`), or set `--sv_min_support 2`.
+
+## Tool arguments
+
+Tool arguments are set in [`conf/modules.config`](../conf/modules.config). To change them, give a config file with `-c`, for example for nanomonsv's preset for Dorado SUP data:
+
+```groovy title="custom.config"
+process {
+    withName: 'NANOMONSV_GET' {
+        ext.args = { "--qv20" + (params.nanomonsv_control_panel ? " --control_panel_prefix ${params.nanomonsv_control_panel.toString().tokenize('/')[-1]}" : '') }
+    }
+}
 ```
-
-### Full samplesheet
-
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
-
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
-
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
-```
-
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Spaces in sample names are automatically converted to underscores (`_`). |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-
-An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
 
 ## Running the pipeline
 
-The typical command for running the pipeline is as follows:
-
 ```bash
-nextflow run silkrp/nanosomatic --input ./samplesheet.csv --outdir ./results --genome GRCh37 -profile docker
+nextflow run silkrp/nanosomatic -r dev -profile singularity --input samplesheet.csv --genome GRCh38 --outdir results
 ```
 
-This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
+This will launch the pipeline with the `singularity` configuration profile. See below for more information about profiles.
 
 Note that the pipeline will create the following files in your working directory:
 
@@ -74,24 +119,7 @@ If you wish to repeatedly use the same parameters for multiple runs, rather than
 Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <file>`.
 
 > [!WARNING]
-> Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/running/run-pipelines#configuring-pipelines), other infrastructural tweaks (such as output directories), or module arguments (args).
-
-The above pipeline run specified with a params file in yaml format:
-
-```bash
-nextflow run silkrp/nanosomatic -profile docker -params-file params.yaml
-```
-
-with:
-
-```yaml title="params.yaml"
-input: './samplesheet.csv'
-outdir: './results/'
-genome: 'GRCh37'
-<...>
-```
-
-You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
+> Do not use `-c <file>` to specify parameters as this will result in errors. Custom config files specified with `-c` must only be used for [tuning process resource specifications](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources), other infrastructural tweaks (such as output directories), or module arguments (args).
 
 ### Updating the pipeline
 
@@ -104,15 +132,6 @@ nextflow pull silkrp/nanosomatic
 ### Reproducibility
 
 It is a good idea to specify the pipeline version when running the pipeline on your data. This ensures that a specific version of the pipeline code and software are used when you run your pipeline. If you keep using the same tag, you'll be running the same version of the pipeline, even if there have been changes to the code since.
-
-First, go to the [silkrp/nanosomatic releases page](https://github.com/silkrp/nanosomatic/releases) and find the latest pipeline version - numeric only (eg. `1.3.1`). Then specify this when running the pipeline with `-r` (one hyphen) - eg. `-r 1.3.1`. Of course, you can switch to another version by changing the number after the `-r` flag.
-
-This version number will be logged in reports when you run the pipeline, so that you'll know what you used when you look back in the future. For example, at the bottom of the MultiQC reports.
-
-To further assist in reproducibility, you can use share and reuse [parameter files](#running-the-pipeline) to repeat pipeline runs with the same settings without having to write out a command with every single parameter.
-
-> [!TIP]
-> If you wish to share such profile (such as upload as supplementary material for academic publications), make sure to NOT include cluster specific paths to files, nor institutional specific profiles.
 
 ## Core Nextflow arguments
 
@@ -128,12 +147,8 @@ Several generic profiles are bundled with the pipeline which instruct the pipeli
 > [!IMPORTANT]
 > We highly recommend the use of Docker or Singularity containers for full pipeline reproducibility, however when this is not possible, Conda is also supported.
 
-The pipeline also dynamically loads configurations from [https://github.com/nf-core/configs](https://github.com/nf-core/configs) when it runs, making multiple config profiles for various institutional clusters available at run time. For more information and to check if your system is supported, please see the [nf-core/configs documentation](https://github.com/nf-core/configs#documentation).
-
 Note that multiple profiles can be loaded, for example: `-profile test,docker` - the order of arguments is important!
 They are loaded in sequence, so later profiles can overwrite earlier profiles.
-
-If `-profile` is not specified, the pipeline will run locally and expect all software to be installed and available on the `PATH`. This is _not_ recommended, since it can lead to different results on different machines dependent on the computer environment.
 
 - `test`
   - A profile with a complete configuration for automated testing
@@ -142,18 +157,10 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
   - A generic configuration profile to be used with [Docker](https://docker.com/)
 - `singularity`
   - A generic configuration profile to be used with [Singularity](https://sylabs.io/docs/)
-- `podman`
-  - A generic configuration profile to be used with [Podman](https://podman.io/)
-- `shifter`
-  - A generic configuration profile to be used with [Shifter](https://nersc.gitlab.io/development/shifter/how-to-use/)
-- `charliecloud`
-  - A generic configuration profile to be used with [Charliecloud](https://charliecloud.io/)
 - `apptainer`
   - A generic configuration profile to be used with [Apptainer](https://apptainer.org/)
-- `wave`
-  - A generic configuration profile to enable [Wave](https://seqera.io/wave/) containers. Use together with one of the above (requires Nextflow `24.03.0-edge` or later).
 - `conda`
-  - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker, Singularity, Podman, Shifter, Charliecloud, or Apptainer.
+  - A generic configuration profile to be used with [Conda](https://conda.io/docs/). Please only use Conda as a last resort i.e. when it's not possible to run the pipeline with Docker or Singularity.
 
 ### `-resume`
 
@@ -163,7 +170,7 @@ You can also supply a run name to resume a specific run: `-resume [run-name]`. U
 
 ### `-c`
 
-Specify the path to a specific config file (this is a core Nextflow command). See the [nf-core website documentation](https://nf-co.re/usage/configuration) for more information.
+Specify the path to a specific config file (this is a core Nextflow command). See the [nf-core website documentation](https://nf-co.re/docs/usage/configuration) for more information.
 
 ## Custom configuration
 
@@ -171,27 +178,7 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 
 Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
 
-To change the resource requests, please see the [max resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#set-max-resources) and [customise process resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#customize-process-resources) section of the nf-core website.
-
-### Custom Containers
-
-In some cases, you may wish to change the container or conda environment used by a pipeline steps for a particular tool. By default, nf-core pipelines use containers and software from the [biocontainers](https://biocontainers.pro/) or [bioconda](https://bioconda.github.io/) projects. However, in some cases the pipeline specified version maybe out of date.
-
-To use a different container from the default container or conda environment specified in a pipeline, please see the [updating tool versions](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#update-tool-versions) section of the nf-core website.
-
-### Custom Tool Arguments
-
-A pipeline might not always support every possible argument or option of a particular tool used in pipeline. Fortunately, nf-core pipelines provide some freedom to users to insert additional parameters that the pipeline does not include by default.
-
-To learn how to provide additional arguments to a particular tool of the pipeline, please see the [customising tool arguments](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#modifying-tool-arguments) section of the nf-core website.
-
-### nf-core/configs
-
-In most cases, you will only need to create a custom config as a one-off but if you and others within your organisation are likely to be running nf-core pipelines regularly and need to use the same settings regularly it may be a good idea to request that your custom config file is uploaded to the `nf-core/configs` git repository. Before you do this please can you test that the config file works with your pipeline of choice using the `-c` parameter. You can then create a pull request to the `nf-core/configs` repository with the addition of your config file, associated documentation file (see examples in [`nf-core/configs/docs`](https://github.com/nf-core/configs/tree/master/docs)), and amending [`nfcore_custom.config`](https://github.com/nf-core/configs/blob/master/nfcore_custom.config) to include your custom profile.
-
-See the main [Nextflow documentation](https://www.nextflow.io/docs/latest/config.html) for more information about creating your own configuration files.
-
-If you have any questions or issues please send us a message on [Slack](https://nf-co.re/join/slack) on the [`#configs` channel](https://nfcore.slack.com/channels/configs).
+To change the resource requests, please see the [max resources](https://nf-co.re/docs/usage/configuration#max-resources) and [tuning workflow resources](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources) section of the nf-core website.
 
 ## Running in the background
 

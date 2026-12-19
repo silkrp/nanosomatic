@@ -24,9 +24,7 @@ include { getGenomeAttribute      } from './subworkflows/local/utils_nfcore_nano
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// TODO nf-core: Remove this line if you don't need a FASTA file
-//   This is an example of how to use getGenomeAttribute() to fetch parameters
-//   from igenomes.config using `--genome`
+// Reference FASTA: --fasta, or from igenomes.config using --genome
 params.fasta = getGenomeAttribute('fasta')
 
 /*
@@ -50,6 +48,8 @@ workflow SILKRP_NANOSOMATIC {
     //
     NANOSOMATIC (
         samplesheet,
+        params.fasta,
+        params.fasta_fai,
         params.multiqc_config,
         params.multiqc_logo,
         params.multiqc_methods_description,

@@ -10,9 +10,27 @@
 
 ## Pipeline tools
 
-- [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
+- [nanomonsv](https://github.com/friend1ws/nanomonsv)
 
-> Andrews, S. (2010). FastQC: A Quality Control Tool for High Throughput Sequence Data [Online].
+> Shiraishi Y, Koya J, Chiba K, Okada A, Arai Y, Saito Y, Shibata T, Kataoka K. Precise characterization of somatic complex structural variations from tumor/control paired long-read sequencing data with nanomonsv. Nucleic Acids Res. 2023;51(14):e74. doi: 10.1093/nar/gkad526.
+
+- [SAVANA](https://github.com/cortes-ciriano-lab/savana)
+
+> Elrick H, et al. SAVANA: reliable analysis of somatic structural variants and copy number aberrations using long-read sequencing. Nat Methods. 2025. doi: 10.1038/s41592-025-02708-0.
+
+- [Severus](https://github.com/KolmogorovLab/Severus)
+
+> Keskus AG, et al. Severus detects somatic structural variation and complex rearrangements in cancer genomes using long-read sequencing. Nat Biotechnol. 2025. doi: 10.1038/s41587-025-02618-8.
+
+- [StructuralVariantAnnotation](https://bioconductor.org/packages/StructuralVariantAnnotation/)
+
+> Cameron DL, Dong R, Papenfuss AT. StructuralVariantAnnotation: a R/Bioconductor foundation for a caller-agnostic structural variant software ecosystem. Bioinformatics. 2022;38(7):2046-2048. doi: 10.1093/bioinformatics/btac042.
+
+- [BCFtools](https://samtools.github.io/bcftools/) and [SAMtools](https://www.htslib.org/)
+
+> Danecek P, Bonfield JK, Liddle J, Marshall J, Ohan V, Pollard MO, Whitwham A, Keane T, McCarthy SA, Davies RM, Li H. Twelve years of SAMtools and BCFtools. GigaScience. 2021;10(2):giab008. doi: 10.1093/gigascience/giab008.
+
+- [pysam](https://github.com/pysam-developers/pysam)
 
 - [MultiQC](https://pubmed.ncbi.nlm.nih.gov/27312411/)
 

@@ -1,0 +1,175 @@
+{
+    "-profile test": {
+        "content": [
+            {
+                "NANOMONSV_GET": {
+                    "nanomonsv": "0.9.0"
+                },
+                "NANOMONSV_PARSE": {
+                    "bgzip": "1.23.1",
+                    "mafft": 7.526,
+                    "nanomonsv": "0.9.0",
+                    "python": "3.13.12",
+                    "racon": "1.5.0",
+                    "tabix": "1.23.1"
+                },
+                "SAVANA_CLASSIFY": {
+                    "savana": "1.3.8"
+                },
+                "SAVANA_RUN": {
+                    "savana": "1.3.8"
+                },
+                "SAVANA_TO": {
+                    "savana": "1.3.8"
+                },
+                "SEVERUS_MATCHED": {
+                    "severus": 1.7
+                },
+                "SEVERUS_TUMOUR_ONLY": {
+                    "severus": 1.7
+                },
+                "SR_PON": {
+                    "structuralvariantannotation": "1.26.0"
+                },
+                "SV_CONSENSUS": {
+                    "pandas": "2.2.3"
+                },
+                "SV_CONSENSUS_WITH_SR": {
+                    "pandas": "2.2.3"
+                },
+                "SV_FILTER": {
+                    "bcftools": 1.22,
+                    "pysam": "0.23.3"
+                },
+                "VCF_TO_BEDPE": {
+                    "structuralvariantannotation": "1.26.0"
+                },
+                "Workflow": {
+                    "silkrp/nanosomatic": "v1.0.0dev"
+                }
+            },
+            [
+                "multiqc",
+                "multiqc/multiqc_data",
+                "multiqc/multiqc_data/llms-full.txt",
+                "multiqc/multiqc_data/multiqc.log",
+                "multiqc/multiqc_data/multiqc.parquet",
+                "multiqc/multiqc_data/multiqc_citations.txt",
+                "multiqc/multiqc_data/multiqc_data.json",
+                "multiqc/multiqc_data/multiqc_software_versions.txt",
+                "multiqc/multiqc_data/multiqc_sources.txt",
+                "multiqc/multiqc_report.html",
+                "pipeline_info",
+                "pipeline_info/nanosomatic_software_mqc_versions.yml",
+                "svs",
+                "svs/callers",
+                "svs/callers/nanomonsv",
+                "svs/callers/nanomonsv/MATCHED",
+                "svs/callers/nanomonsv/MATCHED/MATCHED.nanomonsv.result.txt",
+                "svs/callers/nanomonsv/MATCHED/MATCHED.nanomonsv.result.vcf",
+                "svs/callers/nanomonsv/MATCHED/MATCHED.nanomonsv.sbnd.result.txt",
+                "svs/callers/nanomonsv/MATCHED/MATCHED.nanomonsv.sbnd.result.vcf",
+                "svs/callers/nanomonsv/MATCHED/MATCHED.nanomonsv.supporting_read.txt",
+                "svs/callers/nanomonsv/TUMOUR_ONLY",
+                "svs/callers/nanomonsv/TUMOUR_ONLY/TUMOUR_ONLY.nanomonsv.result.txt",
+                "svs/callers/nanomonsv/TUMOUR_ONLY/TUMOUR_ONLY.nanomonsv.result.vcf",
+                "svs/callers/nanomonsv/TUMOUR_ONLY/TUMOUR_ONLY.nanomonsv.sbnd.result.txt",
+                "svs/callers/nanomonsv/TUMOUR_ONLY/TUMOUR_ONLY.nanomonsv.sbnd.result.vcf",
+                "svs/callers/nanomonsv/TUMOUR_ONLY/TUMOUR_ONLY.nanomonsv.supporting_read.txt",
+                "svs/callers/savana",
+                "svs/callers/savana/MATCHED",
+                "svs/callers/savana/MATCHED/MATCHED.classified.somatic.bedpe",
+                "svs/callers/savana/MATCHED/MATCHED.classified.somatic.vcf",
+                "svs/callers/savana/MATCHED/MATCHED.classified.vcf",
+                "svs/callers/savana/MATCHED/MATCHED.inserted_sequences.fa",
+                "svs/callers/savana/MATCHED/MATCHED.sv_breakpoints.bedpe",
+                "svs/callers/savana/MATCHED/MATCHED.sv_breakpoints.vcf",
+                "svs/callers/savana/MATCHED/MATCHED.sv_breakpoints_read_support.tsv",
+                "svs/callers/savana/TUMOUR_ONLY",
+                "svs/callers/savana/TUMOUR_ONLY/TUMOUR_ONLY.classified.somatic.bedpe",
+                "svs/callers/savana/TUMOUR_ONLY/TUMOUR_ONLY.classified.somatic.vcf",
+                "svs/callers/savana/TUMOUR_ONLY/TUMOUR_ONLY.classified.vcf",
+                "svs/callers/savana/TUMOUR_ONLY/TUMOUR_ONLY.inserted_sequences.fa",
+                "svs/callers/savana/TUMOUR_ONLY/TUMOUR_ONLY.sv_breakpoints.bedpe",
+                "svs/callers/savana/TUMOUR_ONLY/TUMOUR_ONLY.sv_breakpoints.vcf",
+                "svs/callers/savana/TUMOUR_ONLY/TUMOUR_ONLY.sv_breakpoints_read_support.tsv",
+                "svs/callers/severus",
+                "svs/callers/severus/MATCHED",
+                "svs/callers/severus/MATCHED/all_SVs",
+                "svs/callers/severus/MATCHED/all_SVs/severus_all.vcf",
+                "svs/callers/severus/MATCHED/breakpoints_double.csv",
+                "svs/callers/severus/MATCHED/read_qual.txt",
+                "svs/callers/severus/MATCHED/severus.log",
+                "svs/callers/severus/MATCHED/somatic_SVs",
+                "svs/callers/severus/MATCHED/somatic_SVs/severus_somatic.vcf",
+                "svs/callers/severus/TUMOUR_ONLY",
+                "svs/callers/severus/TUMOUR_ONLY/all_SVs",
+                "svs/callers/severus/TUMOUR_ONLY/all_SVs/severus_all.vcf",
+                "svs/callers/severus/TUMOUR_ONLY/breakpoints_double.csv",
+                "svs/callers/severus/TUMOUR_ONLY/read_qual.txt",
+                "svs/callers/severus/TUMOUR_ONLY/severus.log",
+                "svs/consensus",
+                "svs/consensus/MATCHED.consensus.somatic.svs.bedpe",
+                "svs/consensus/MATCHED.consensus.somatic.svs.txt",
+                "svs/consensus/TUMOUR_ONLY.consensus.somatic.svs.bedpe",
+                "svs/consensus/TUMOUR_ONLY.consensus.somatic.svs.txt",
+                "svs/consensus/cohort.consensus.somatic.svs.bedpe",
+                "svs/consensus/cohort.consensus.somatic.svs.txt",
+                "svs/consensus_with_sr",
+                "svs/consensus_with_sr/TUMOUR_ONLY.consensus_with_sr.somatic.svs.bedpe",
+                "svs/consensus_with_sr/TUMOUR_ONLY.consensus_with_sr.somatic.svs.txt",
+                "svs/consensus_with_sr/cohort.consensus_with_sr.somatic.svs.bedpe",
+                "svs/consensus_with_sr/cohort.consensus_with_sr.somatic.svs.txt",
+                "svs/somatic",
+                "svs/somatic/MATCHED",
+                "svs/somatic/MATCHED/MATCHED.nanomonsv.somatic.bedpe",
+                "svs/somatic/MATCHED/MATCHED.nanomonsv.somatic.vcf.gz",
+                "svs/somatic/MATCHED/MATCHED.nanomonsv.somatic.vcf.gz.tbi",
+                "svs/somatic/MATCHED/MATCHED.savana.somatic.bedpe",
+                "svs/somatic/MATCHED/MATCHED.savana.somatic.vcf.gz",
+                "svs/somatic/MATCHED/MATCHED.savana.somatic.vcf.gz.tbi",
+                "svs/somatic/MATCHED/MATCHED.severus.somatic.bedpe",
+                "svs/somatic/MATCHED/MATCHED.severus.somatic.vcf.gz",
+                "svs/somatic/MATCHED/MATCHED.severus.somatic.vcf.gz.tbi",
+                "svs/somatic/TUMOUR_ONLY",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.nanomonsv.somatic.bedpe",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.nanomonsv.somatic.vcf.gz",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.nanomonsv.somatic.vcf.gz.tbi",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.savana.somatic.bedpe",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.savana.somatic.vcf.gz",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.savana.somatic.vcf.gz.tbi",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.severus.somatic.bedpe",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.severus.somatic.vcf.gz",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.severus.somatic.vcf.gz.tbi",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.short_read.somatic.bedpe",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.short_read.somatic.vcf.gz",
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.short_read.somatic.vcf.gz.tbi"
+            ],
+            [
+                "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
+                "MATCHED.consensus.somatic.svs.bedpe:md5,bb7421c5937e0abb46aeaca5d2ec12a8",
+                "MATCHED.consensus.somatic.svs.txt:md5,efe2abdc545cc18a1242103929549553",
+                "TUMOUR_ONLY.consensus.somatic.svs.bedpe:md5,52ec5caa67d443fb545e35fd251804f3",
+                "TUMOUR_ONLY.consensus.somatic.svs.txt:md5,bed9183ee0e1252080de48393e7af6c1",
+                "cohort.consensus.somatic.svs.bedpe:md5,5d515892ed5159ed066bfe6b761e155a",
+                "cohort.consensus.somatic.svs.txt:md5,a93a228044d2391423ea501e5e40c867",
+                "TUMOUR_ONLY.consensus_with_sr.somatic.svs.bedpe:md5,b1714806a9f8a2ab2051471f9f957ddf",
+                "TUMOUR_ONLY.consensus_with_sr.somatic.svs.txt:md5,729c3660b1c32e87addf881d21e0ac87",
+                "cohort.consensus_with_sr.somatic.svs.bedpe:md5,b1714806a9f8a2ab2051471f9f957ddf",
+                "cohort.consensus_with_sr.somatic.svs.txt:md5,729c3660b1c32e87addf881d21e0ac87",
+                "MATCHED.nanomonsv.somatic.bedpe:md5,3c8438654f7497d3fc0c3861d61d8f0b",
+                "MATCHED.savana.somatic.bedpe:md5,ae4486f7ac2974f01584767c90aa4c14",
+                "MATCHED.severus.somatic.bedpe:md5,3ee6568257b6cab85aac7bdef8024c0b",
+                "TUMOUR_ONLY.nanomonsv.somatic.bedpe:md5,684511d04731d65d579acee4878437af",
+                "TUMOUR_ONLY.savana.somatic.bedpe:md5,3d59a29d436b4be376a536b77475e2c2",
+                "TUMOUR_ONLY.severus.somatic.bedpe:md5,920d288b0347d7c3e8f32690a54c84f2",
+                "TUMOUR_ONLY.short_read.somatic.bedpe:md5,86c1850587b46ace0c12bf48078bcd75"
+            ]
+        ],
+        "timestamp": "2026-12-18T16:44:47.161003",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.8"
+        }
+    }
+}

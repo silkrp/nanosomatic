@@ -1,8 +1,8 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://raw.githubusercontent.com/silkrp/nanosomatic/master/assets/schema_input.json",
+    "$id": "https://raw.githubusercontent.com/silkrp/nanosomatic/main/assets/schema_input.json",
     "title": "silkrp/nanosomatic pipeline - params.input schema",
-    "description": "Schema for the file provided with params.input",
+    "description": "Schema for the file provided with params.input. One row per tumour sample; samples with a normal are run as matched, samples without one as tumour-only.",
     "type": "array",
     "items": {
         "type": "object",
@@ -13,21 +13,60 @@
                 "errorMessage": "Sample name must be provided and cannot contain spaces",
                 "meta": ["id"]
             },
-            "fastq_1": {
+            "tumour_bam": {
                 "type": "string",
                 "format": "file-path",
                 "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 1 must be provided, cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "pattern": "^\\S+\\.bam$",
+                "errorMessage": "Tumour BAM must be provided, end in '.bam' and have no spaces in the path"
             },
-            "fastq_2": {
+            "tumour_bai": {
                 "type": "string",
                 "format": "file-path",
                 "exists": true,
-                "pattern": "^([\\S\\s]*\\/)?[^\\s\\/]+\\.f(ast)?q\\.gz$",
-                "errorMessage": "FastQ file for reads 2 cannot contain spaces and must have extension '.fq.gz' or '.fastq.gz'"
+                "pattern": "^\\S+\\.bai$",
+                "errorMessage": "Tumour BAM index must end in '.bai' and have no spaces in the path (default: <tumour_bam>.bai)"
+            },
+            "normal_bam": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.bam$",
+                "errorMessage": "Normal BAM must end in '.bam' and have no spaces in the path. Leave empty for tumour-only samples"
+            },
+            "normal_bai": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.bai$",
+                "errorMessage": "Normal BAM index must end in '.bai' and have no spaces in the path (default: <normal_bam>.bai)"
+            },
+            "phased_vcf": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.vcf(\\.gz)?$",
+                "errorMessage": "Phased germline SNP VCF must end in '.vcf' or '.vcf.gz' and have no spaces in the path"
+            },
+            "sr_somatic_vcf": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.vcf(\\.gz)?$",
+                "errorMessage": "Short-read somatic SV VCF must end in '.vcf' or '.vcf.gz' and have no spaces in the path"
+            },
+            "sr_germline_vcf": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.vcf(\\.gz)?$",
+                "errorMessage": "Short-read germline SV VCF must end in '.vcf' or '.vcf.gz' and have no spaces in the path"
             }
         },
-        "required": ["sample", "fastq_1"]
-    }
+        "required": ["sample", "tumour_bam"],
+        "dependentRequired": {
+            "normal_bai": ["normal_bam"]
+        }
+    },
+    "uniqueEntries": ["sample"]
 }

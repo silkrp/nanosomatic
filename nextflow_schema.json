@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://raw.githubusercontent.com/silkrp/nanosomatic/master/nextflow_schema.json",
+    "$id": "https://raw.githubusercontent.com/silkrp/nanosomatic/main/nextflow_schema.json",
     "title": "silkrp/nanosomatic pipeline parameters",
     "description": "Somatic variant calling pipeline for matched and tumour-only samples",
     "type": "object",
@@ -10,7 +10,10 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
-            "required": ["input", "outdir"],
+            "required": [
+                "input",
+                "outdir"
+            ],
             "properties": {
                 "input": {
                     "type": "string",
@@ -19,8 +22,8 @@
                     "schema": "assets/schema_input.json",
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
-                    "description": "Path to comma-separated file containing information about the samples in the experiment.",
-                    "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row.",
+                    "description": "Path to the samplesheet (tumour BAM, optional normal BAM and other inputs per sample).",
+                    "help_text": "CSV with a header and one row per tumour sample. Columns: `sample`, `tumour_bam` (required), `tumour_bai`, `normal_bam`, `normal_bai`, `phased_vcf`, `sr_somatic_vcf`, `sr_germline_vcf` (optional). Samples with a `normal_bam` are run as matched, samples without one as tumour-only. See docs/usage.md.",
                     "fa_icon": "fas fa-file-csv"
                 },
                 "outdir": {
@@ -60,9 +63,18 @@
                     "format": "file-path",
                     "exists": true,
                     "mimetype": "text/plain",
-                    "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
+                    "pattern": "^\\S+\\.fn?a(sta)?$",
                     "description": "Path to FASTA genome file.",
-                    "help_text": "This parameter is *mandatory* if `--genome` is not specified. If you don't have a BWA index available this will be generated for you automatically. Combine with `--save_reference` to save BWA index for future runs.",
+                    "help_text": "This parameter is *mandatory* if `--genome` is not specified. Use the reference the BAMs were aligned to (uncompressed FASTA).",
+                    "fa_icon": "far fa-file-code"
+                },
+                "fasta_fai": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.fai$",
+                    "description": "Path to the FASTA index (default: <fasta>.fai, made with samtools faidx if missing).",
+                    "help_text": "Must be named after the FASTA (`<fasta>.fai`): nanomonsv and Severus look for the index next to the FASTA.",
                     "fa_icon": "far fa-file-code"
                 },
                 "igenomes_ignore": {
@@ -78,6 +90,116 @@
                     "fa_icon": "fas fa-ban",
                     "hidden": true,
                     "default": "s3://ngi-igenomes/igenomes/"
+                }
+            }
+        },
+        "sv_caller_options": {
+            "title": "Structural variant caller options",
+            "type": "object",
+            "fa_icon": "fas fa-random",
+            "description": "Which SV callers to run, and their reference files.",
+            "properties": {
+                "sv_callers": {
+                    "type": "string",
+                    "default": "nanomonsv,savana,severus",
+                    "pattern": "^\\s*(nanomonsv|savana|severus)\\s*(,\\s*(nanomonsv|savana|severus)\\s*)*$",
+                    "description": "Comma-separated SV callers to run: nanomonsv, savana, severus.",
+                    "fa_icon": "fas fa-list"
+                },
+                "simple_repeat_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.bed\\.gz$",
+                    "description": "nanomonsv: simple repeats BED (bgzipped, with a .tbi index), e.g. human_GRCh38_simpleRepeat.bed.gz.",
+                    "fa_icon": "far fa-file"
+                },
+                "nanomonsv_control_panel": {
+                    "type": "string",
+                    "description": "nanomonsv: prefix of a non-matched control panel (e.g. the HPRC panel), the path without the '.deletion.sorted.bed.gz' etc. suffixes.",
+                    "fa_icon": "fas fa-folder-open"
+                },
+                "unmatched_normal_bam": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.bam$",
+                    "description": "nanomonsv, tumour-only samples: an unmatched normal BAM (e.g. GIAB HG004) to compare against.",
+                    "help_text": "Parsed once with `nanomonsv parse` (this can take days on a whole genome). Give `--unmatched_normal_nanomonsv` to reuse an earlier parse.",
+                    "fa_icon": "far fa-file"
+                },
+                "unmatched_normal_bai": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.bai$",
+                    "description": "Index of --unmatched_normal_bam (default: <bam>.bai).",
+                    "fa_icon": "far fa-file"
+                },
+                "unmatched_normal_nanomonsv": {
+                    "type": "string",
+                    "description": "Prefix of an earlier `nanomonsv parse` of --unmatched_normal_bam (e.g. /path/hg004.normal), to skip parsing it again.",
+                    "fa_icon": "fas fa-folder-open"
+                },
+                "savana_contigs": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "SAVANA: file of contigs to call on, one per line (e.g. contigs.chr.hg38.txt). Default: all contigs.",
+                    "fa_icon": "far fa-file"
+                },
+                "severus_vntr_bed": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.bed$",
+                    "description": "Severus: tandem repeats BED (e.g. human_GRCh38_no_alt_analysis_set.trf.bed).",
+                    "fa_icon": "far fa-file"
+                },
+                "severus_pon": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Severus, tumour-only samples: panel of normals (e.g. PoN_1000G_hg38_extended.tsv.gz).",
+                    "help_text": "Without it, Severus writes no somatic call set for tumour-only samples and all its PASS calls are used.",
+                    "fa_icon": "far fa-file"
+                }
+            }
+        },
+        "sv_filter_options": {
+            "title": "Structural variant filtering and consensus options",
+            "type": "object",
+            "fa_icon": "fas fa-filter",
+            "description": "Filtering of tumour-only calls, and the consensus of the callers.",
+            "properties": {
+                "sv_pon": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Tumour-only samples: SV panel of normals; calls that match it are removed (e.g. gnomad_1kg_hmf_with_svtypes_pon.tsv.gz).",
+                    "help_text": "Comma-separated, one SV per line: chrom1,pos1,chrom2,pos2,ci1,ci2,svtype,frequency.",
+                    "fa_icon": "far fa-file"
+                },
+                "sv_pos_tolerance": {
+                    "type": "integer",
+                    "default": 100,
+                    "minimum": 0,
+                    "description": "Consensus: maximum breakpoint distance (bp) for calls of different callers to be the same SV.",
+                    "fa_icon": "fas fa-arrows-alt-h"
+                },
+                "sv_len_tolerance": {
+                    "type": "integer",
+                    "default": 100,
+                    "minimum": 0,
+                    "description": "Consensus: maximum difference in SV length (bp) for calls of different callers to be the same SV.",
+                    "fa_icon": "fas fa-arrows-alt-h"
+                },
+                "sv_min_support": {
+                    "type": "integer",
+                    "default": 1,
+                    "minimum": 1,
+                    "description": "Consensus: minimum number of callers for an SV to be reported (the SUPPORT column gives the number for each SV).",
+                    "fa_icon": "fas fa-check-double"
                 }
             }
         },
@@ -148,7 +270,14 @@
                     "description": "Method used to save pipeline results to output directory.",
                     "help_text": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
                     "fa_icon": "fas fa-copy",
-                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "enum": [
+                        "symlink",
+                        "rellink",
+                        "link",
+                        "copy",
+                        "copyNoFollow",
+                        "move"
+                    ],
                     "hidden": true
                 },
                 "email_on_fail": {
@@ -218,7 +347,10 @@
                     "hidden": true
                 },
                 "help": {
-                    "type": ["boolean", "string"],
+                    "type": [
+                        "boolean",
+                        "string"
+                    ],
                     "description": "Display the help message."
                 },
                 "help_full": {
@@ -238,6 +370,12 @@
         },
         {
             "$ref": "#/$defs/reference_genome_options"
+        },
+        {
+            "$ref": "#/$defs/sv_caller_options"
+        },
+        {
+            "$ref": "#/$defs/sv_filter_options"
         },
         {
             "$ref": "#/$defs/institutional_config_options"

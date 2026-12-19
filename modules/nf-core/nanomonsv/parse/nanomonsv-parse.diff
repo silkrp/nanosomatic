@@ -1,0 +1,31 @@
+Changes in component 'nf-core/nanomonsv/parse'
+Changes in 'nanomonsv/parse/environment.yml':
+--- modules/nf-core/nanomonsv/parse/environment.yml
++++ modules/nf-core/nanomonsv/parse/environment.yml
+@@ -5,5 +5,5 @@
+   - bioconda
+ dependencies:
+   - bioconda::htslib=1.21
+-  - bioconda::nanomonsv=0.8.0
++  - bioconda::nanomonsv=0.9.0
+   - conda-forge::python=3.12.9
+
+'modules/nf-core/nanomonsv/parse/meta.yml' is unchanged
+Changes in 'nanomonsv/parse/main.nf':
+--- modules/nf-core/nanomonsv/parse/main.nf
++++ modules/nf-core/nanomonsv/parse/main.nf
+@@ -7,8 +7,8 @@
+ 
+     conda "${moduleDir}/environment.yml"
+     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+-        'https://depot.galaxyproject.org/singularity/nanomonsv:0.8.0--pyhdfd78af_0':
+-        'quay.io/biocontainers/nanomonsv:0.8.0--pyhdfd78af_0' }"
++        'https://depot.galaxyproject.org/singularity/nanomonsv:0.9.0--pyhdfd78af_0':
++        'quay.io/biocontainers/nanomonsv:0.9.0--pyhdfd78af_0' }"
+ 
+     input:
+     tuple val(meta), path(bam), path(bai)
+
+'modules/nf-core/nanomonsv/parse/tests/main.nf.test.snap' is unchanged
+'modules/nf-core/nanomonsv/parse/tests/main.nf.test' is unchanged
+************************************************************
