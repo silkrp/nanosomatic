@@ -124,8 +124,8 @@
                     "format": "file-path",
                     "exists": true,
                     "pattern": "^\\S+\\.bam$",
-                    "description": "nanomonsv, tumour-only samples: an unmatched normal BAM (e.g. GIAB HG004) to compare against.",
-                    "help_text": "Parsed once with `nanomonsv parse` (this can take days on a whole genome). Give `--unmatched_normal_nanomonsv` to reuse an earlier parse.",
+                    "description": "nanomonsv, tumour-only samples: an unmatched normal BAM (e.g. GIAB HG004) to compare against, for samples without one in the samplesheet's unmatched_normal_bam column.",
+                    "help_text": "Parsed once with `nanomonsv parse` (this can take days on a whole genome). Give `--unmatched_normal_nanomonsv` to reuse an earlier parse. Use the samplesheet columns unmatched_normal_bam / unmatched_normal_nanomonsv to give some samples a different normal (e.g. HG003 for male, HG004 for female samples).",
                     "fa_icon": "far fa-file"
                 },
                 "unmatched_normal_bai": {

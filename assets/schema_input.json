@@ -61,11 +61,24 @@
                 "exists": true,
                 "pattern": "^\\S+\\.vcf(\\.gz)?$",
                 "errorMessage": "Short-read germline SV VCF must end in '.vcf' or '.vcf.gz' and have no spaces in the path"
+            },
+            "unmatched_normal_bam": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.bam$",
+                "errorMessage": "Unmatched normal BAM must end in '.bam' and have no spaces in the path. Tumour-only samples only; overrides --unmatched_normal_bam (index: <bam>.bai)"
+            },
+            "unmatched_normal_nanomonsv": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Prefix of an earlier 'nanomonsv parse' of this sample's unmatched_normal_bam; no spaces"
             }
         },
         "required": ["sample", "tumour_bam"],
         "dependentRequired": {
-            "normal_bai": ["normal_bam"]
+            "normal_bai": ["normal_bam"],
+            "unmatched_normal_nanomonsv": ["unmatched_normal_bam"]
         }
     },
     "uniqueEntries": ["sample"]

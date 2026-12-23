@@ -11,6 +11,7 @@ Initial release of silkrp/nanosomatic, created with the [nf-core](https://nf-co.
 
 - Somatic SV calling with nanomonsv, SAVANA and Severus, for matched (tumour + normal) and tumour-only samples in one samplesheet.
 - Tumour-only filtering against a panel of normals (`--sv_pon`) and the sample's short-read germline SVs (`sr_germline_vcf`).
+- Per-sample unmatched normal for nanomonsv (samplesheet `unmatched_normal_bam`, `unmatched_normal_nanomonsv`), e.g. to match each tumour-only sample's sex; `--unmatched_normal_bam` is the default. Each distinct normal is parsed once.
 - Conversion of each caller's somatic calls to BEDPE, and a consensus call set per sample and for the cohort, with and without short-read somatic calls (`sr_somatic_vcf`).
 - A synthetic test dataset (`tests/data/make_test_data.sh`) with known somatic and germline SVs, and an nf-test that checks they are found or removed.
 

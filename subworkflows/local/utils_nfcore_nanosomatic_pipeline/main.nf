@@ -205,10 +205,12 @@ def bamIndex(meta, bam, bai, label) {
 }
 
 //
-// Validate one samplesheet row; fill in default BAM indexes and meta.matched
+// Validate one samplesheet row; fill in default BAM indexes, meta.matched and, for
+// tumour-only samples, the unmatched normal for nanomonsv (meta.unmatched_normal: [bam, bai,
+// parse prefix or null], as path strings; null if there is none)
 //
 def validateInputSamplesheet(row) {
-    def (meta, tumour_bam, tumour_bai, normal_bam, normal_bai, phased_vcf, sr_somatic_vcf, sr_germline_vcf) = row
+    def (meta, tumour_bam, tumour_bai, normal_bam, normal_bai, phased_vcf, sr_somatic_vcf, sr_germline_vcf, unmatched_bam, unmatched_parse) = row
 
     tumour_bai = bamIndex(meta, tumour_bam, tumour_bai, 'tumour')
     if (normal_bam) {
@@ -219,7 +221,32 @@ def validateInputSamplesheet(row) {
         }
     }
 
-    return [meta + [matched: normal_bam ? true : false], tumour_bam, tumour_bai, normal_bam ?: [], normal_bai ?: [], phased_vcf ?: [], sr_somatic_vcf ?: [], sr_germline_vcf ?: []]
+    // The samplesheet's unmatched normal, or else --unmatched_normal_bam (with its index and parse)
+    def unmatched = null
+    if (normal_bam) {
+        if (unmatched_bam) {
+            log.warn("Sample ${meta.id} has a normal_bam, so its unmatched_normal_bam is not used.")
+        }
+    } else if (unmatched_bam) {
+        unmatched = [
+            unmatched_bam.toAbsolutePath().normalize().toString(),
+            bamIndex(meta, unmatched_bam, null, 'unmatched normal').toAbsolutePath().normalize().toString(),
+            unmatched_parse ? file(unmatched_parse).toAbsolutePath().normalize().toString() : null
+        ]
+    } else if (params.unmatched_normal_bam) {
+        def bam = file(params.unmatched_normal_bam, checkIfExists: true)
+        def bai = file(params.unmatched_normal_bai ?: "${params.unmatched_normal_bam}.bai", checkIfExists: true)
+        unmatched = [
+            bam.toAbsolutePath().normalize().toString(),
+            bai.toAbsolutePath().normalize().toString(),
+            params.unmatched_normal_nanomonsv ? file(params.unmatched_normal_nanomonsv).toAbsolutePath().normalize().toString() : null
+        ]
+    }
+    if (unmatched && file(unmatched[0]).name == tumour_bam.name) {
+        error("Sample ${meta.id}: the tumour and unmatched normal BAMs have the same file name (${tumour_bam.name}); rename one of them.")
+    }
+
+    return [meta + [matched: normal_bam ? true : false, unmatched_normal: unmatched], tumour_bam, tumour_bai, normal_bam ?: [], normal_bai ?: [], phased_vcf ?: [], sr_somatic_vcf ?: [], sr_germline_vcf ?: []]
 }
 
 //

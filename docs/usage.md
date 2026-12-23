@@ -18,25 +18,27 @@ GSC_LINE_1,/data/GSC1.bam,,,,/data/GSC1.phased.vcf.gz,/data/GSC1.purple.sv.vcf.g
 
 Only `sample` and `tumour_bam` are required; empty columns can be left out of the header.
 
-| Column            | Description                                                                                                                                                                                                                       |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`          | Sample name, no spaces. Used for every output file name.                                                                                                                                                                         |
-| `tumour_bam`      | Tumour BAM, aligned to the reference given with `--fasta` / `--genome`.                                                                                                                                                          |
-| `tumour_bai`      | Tumour BAM index. Default: `<tumour_bam>.bai`.                                                                                                                                                                                   |
-| `normal_bam`      | Matched normal BAM. With it the sample is run as **matched**; without it as **tumour-only**. Its file name must differ from the tumour's.                                                                                         |
-| `normal_bai`      | Normal BAM index. Default: `<normal_bam>.bai`.                                                                                                                                                                                   |
-| `phased_vcf`      | Phased germline SNP VCF. Severus uses it (`--phasing-vcf`) for haplotype-specific calls; it is meant for BAMs haplotagged with the same VCF. SAVANA uses it for copy number in tumour-only samples. SV calls are made without it. |
-| `sr_somatic_vcf`  | Short-read somatic SV VCF (e.g. GRIPSS or PURPLE from oncoanalyser). Its PASS calls are added to a second consensus (`consensus_with_sr/`), labelled `SHORT_READ`.                                                               |
-| `sr_germline_vcf` | Short-read germline SV VCF. Tumour-only samples: long-read calls that match one of its SVs are removed as germline. Not used for matched samples.                                                                                 |
+| Column                       | Description                                                                                                                                                                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample`                     | Sample name, no spaces. Used for every output file name.                                                                                                                                                                          |
+| `tumour_bam`                 | Tumour BAM, aligned to the reference given with `--fasta` / `--genome`.                                                                                                                                                           |
+| `tumour_bai`                 | Tumour BAM index. Default: `<tumour_bam>.bai`.                                                                                                                                                                                    |
+| `normal_bam`                 | Matched normal BAM. With it the sample is run as **matched**; without it as **tumour-only**. Its file name must differ from the tumour's.                                                                                         |
+| `normal_bai`                 | Normal BAM index. Default: `<normal_bam>.bai`.                                                                                                                                                                                    |
+| `phased_vcf`                 | Phased germline SNP VCF. Severus uses it (`--phasing-vcf`) for haplotype-specific calls; it is meant for BAMs haplotagged with the same VCF. SAVANA uses it for copy number in tumour-only samples. SV calls are made without it. |
+| `sr_somatic_vcf`             | Short-read somatic SV VCF (e.g. GRIPSS or PURPLE from oncoanalyser). Its PASS calls are added to a second consensus (`consensus_with_sr/`), labelled `SHORT_READ`.                                                                |
+| `sr_germline_vcf`            | Short-read germline SV VCF. Tumour-only samples: long-read calls that match one of its SVs are removed as germline. Not used for matched samples.                                                                                 |
+| `unmatched_normal_bam`       | Tumour-only samples: unmatched normal BAM for nanomonsv (index `<bam>.bai`). Overrides `--unmatched_normal_bam`, e.g. to match the sample's sex. Ignored for matched samples.                                                     |
+| `unmatched_normal_nanomonsv` | Prefix of an earlier `nanomonsv parse` of this sample's `unmatched_normal_bam`, to skip parsing it again.                                                                                                                         |
 
 ## Matched and tumour-only samples
 
-|                     | Matched (with `normal_bam`)                                  | Tumour-only                                                                                     |
-| ------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| nanomonsv           | `parse` tumour and normal, `get` with the normal as control  | `get` with `--unmatched_normal_bam` as control (or no control if not given)                     |
-| SAVANA              | `savana run` with the normal, then `savana classify`         | `savana to` (tumour-only model)                                                                 |
-| Severus             | `--control-bam` normal; `somatic_SVs/severus_somatic.vcf`    | `--PON` from `--severus_pon`; `somatic_SVs/severus_somatic.vcf` (`all_SVs/` without a PON)     |
-| Filtering           | PASS calls                                                   | PASS calls, minus SVs in `--sv_pon` (`INFO/MUT_TYPE`) and in `sr_germline_vcf` (`INFO/SR_CALLS`) |
+|           | Matched (with `normal_bam`)                                 | Tumour-only                                                                                                  |
+| --------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| nanomonsv | `parse` tumour and normal, `get` with the normal as control | `get` with the unmatched normal (column or `--unmatched_normal_bam`) as control (or no control if not given) |
+| SAVANA    | `savana run` with the normal, then `savana classify`        | `savana to` (tumour-only model)                                                                              |
+| Severus   | `--control-bam` normal; `somatic_SVs/severus_somatic.vcf`   | `--PON` from `--severus_pon`; `somatic_SVs/severus_somatic.vcf` (`all_SVs/` without a PON)                   |
+| Filtering | PASS calls                                                  | PASS calls, minus SVs in `--sv_pon` (`INFO/MUT_TYPE`) and in `sr_germline_vcf` (`INFO/SR_CALLS`)             |
 
 Both kinds of sample can be in one samplesheet.
 
@@ -55,7 +57,7 @@ A call is germline when a panel SV joins the same chromosomes and the difference
 
 ### Unmatched normal for nanomonsv
 
-For tumour-only samples, nanomonsv can compare against an unrelated normal sample (e.g. GIAB HG004, aligned the same way) with `--unmatched_normal_bam`. The pipeline parses it once (`nanomonsv parse`), which can take days for a whole genome. To reuse an earlier parse, give its prefix:
+For tumour-only samples, nanomonsv can compare against an unrelated normal sample (e.g. GIAB HG004, aligned the same way) with `--unmatched_normal_bam`. To use a different normal for some samples, e.g. a male normal (HG003) for male tumours and a female one (HG004) for female tumours, give it in the samplesheet's `unmatched_normal_bam` column; samples without one use `--unmatched_normal_bam`. The pipeline parses each distinct normal once (`nanomonsv parse`), which can take days for a whole genome. To reuse an earlier parse, give its prefix (`unmatched_normal_nanomonsv` column, or for `--unmatched_normal_bam`):
 
 ```bash
 --unmatched_normal_bam /path/HG004.bam --unmatched_normal_nanomonsv /path/nanomonsv/hg004/hg004.normal
@@ -65,15 +67,15 @@ The prefix is the path without the `.insertion.sorted.bed.gz`, `.deletion.sorted
 
 ## Reference files
 
-| Parameter                   | Used by                    | Example                                                                                                                                                            |
-| --------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--fasta` / `--genome`      | all                        | the FASTA the BAMs were aligned to. Its index must be `<fasta>.fai` (made if missing).                                                                              |
-| `--simple_repeat_bed`       | nanomonsv                  | `human_GRCh38_simpleRepeat.bed.gz` (+ `.tbi`)                                                                                                                       |
-| `--nanomonsv_control_panel` | nanomonsv                  | prefix of the HPRC control panel, e.g. `.../hprc_year1_data_freeze_nanopore_guppy6_minimap2_2_24_merge_control_GRCh38`                                               |
-| `--savana_contigs`          | SAVANA                     | `contigs.chr.hg38.txt` (one contig per line)                                                                                                                       |
-| `--severus_vntr_bed`        | Severus                    | `human_GRCh38_no_alt_analysis_set.trf.bed`                                                                                                                          |
-| `--severus_pon`             | Severus, tumour-only       | `PoN_1000G_hg38_extended.tsv.gz`                                                                                                                                    |
-| `--sv_pon`                  | filtering, tumour-only     | `gnomad_1kg_hmf_with_svtypes_pon.tsv.gz`                                                                                                                            |
+| Parameter                   | Used by                | Example                                                                                                                |
+| --------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--fasta` / `--genome`      | all                    | the FASTA the BAMs were aligned to. Its index must be `<fasta>.fai` (made if missing).                                 |
+| `--simple_repeat_bed`       | nanomonsv              | `human_GRCh38_simpleRepeat.bed.gz` (+ `.tbi`)                                                                          |
+| `--nanomonsv_control_panel` | nanomonsv              | prefix of the HPRC control panel, e.g. `.../hprc_year1_data_freeze_nanopore_guppy6_minimap2_2_24_merge_control_GRCh38` |
+| `--savana_contigs`          | SAVANA                 | `contigs.chr.hg38.txt` (one contig per line)                                                                           |
+| `--severus_vntr_bed`        | Severus                | `human_GRCh38_no_alt_analysis_set.trf.bed`                                                                             |
+| `--severus_pon`             | Severus, tumour-only   | `PoN_1000G_hg38_extended.tsv.gz`                                                                                       |
+| `--sv_pon`                  | filtering, tumour-only | `gnomad_1kg_hmf_with_svtypes_pon.tsv.gz`                                                                               |
 
 All are optional, but the callers are more specific with them.
 

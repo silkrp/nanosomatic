@@ -55,16 +55,18 @@ PATIENT1_TUMOUR,/data/PATIENT1_TUMOUR.bam,/data/PATIENT1_NORMAL.bam
 GSC_LINE_1,/data/GSC_LINE_1.bam,
 ```
 
-| Column            | Required | Description                                                                                          |
-| ----------------- | -------- | ---------------------------------------------------------------------------------------------------- |
-| `sample`          | yes      | Sample name (no spaces).                                                                             |
-| `tumour_bam`      | yes      | Tumour BAM, aligned to `--fasta`.                                                                    |
-| `tumour_bai`      |          | Its index (default: `<tumour_bam>.bai`).                                                             |
-| `normal_bam`      |          | Matched normal BAM. Leave empty for tumour-only samples.                                             |
-| `normal_bai`      |          | Its index (default: `<normal_bam>.bai`).                                                             |
-| `phased_vcf`      |          | Phased germline SNPs: Severus `--phasing-vcf` (with haplotagged BAMs) and SAVANA's copy number (tumour-only). |
-| `sr_somatic_vcf`  |          | Short-read somatic SVs (e.g. GRIPSS/PURPLE): their PASS calls go into a second consensus.           |
-| `sr_germline_vcf` |          | Short-read germline SVs: removed from the tumour-only long-read calls.                               |
+| Column                       | Required | Description                                                                                                   |
+| ---------------------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `sample`                     | yes      | Sample name (no spaces).                                                                                      |
+| `tumour_bam`                 | yes      | Tumour BAM, aligned to `--fasta`.                                                                             |
+| `tumour_bai`                 |          | Its index (default: `<tumour_bam>.bai`).                                                                      |
+| `normal_bam`                 |          | Matched normal BAM. Leave empty for tumour-only samples.                                                      |
+| `normal_bai`                 |          | Its index (default: `<normal_bam>.bai`).                                                                      |
+| `phased_vcf`                 |          | Phased germline SNPs: Severus `--phasing-vcf` (with haplotagged BAMs) and SAVANA's copy number (tumour-only). |
+| `sr_somatic_vcf`             |          | Short-read somatic SVs (e.g. GRIPSS/PURPLE): their PASS calls go into a second consensus.                     |
+| `sr_germline_vcf`            |          | Short-read germline SVs: removed from the tumour-only long-read calls.                                        |
+| `unmatched_normal_bam`       |          | Tumour-only: unmatched normal for nanomonsv (overrides `--unmatched_normal_bam`, e.g. per sex).               |
+| `unmatched_normal_nanomonsv` |          | Prefix of an earlier `nanomonsv parse` of that normal.                                                        |
 
 **2. Run**
 
@@ -82,30 +84,30 @@ nextflow run silkrp/nanosomatic -r dev -profile singularity \
 
 Use the reference the BAMs were aligned to (`--fasta`, or `--genome` for iGenomes). The reference files above are optional but recommended; the last three are only used for tumour-only samples. Until the first release, use `-r dev`.
 
-`nanomonsv parse` of a whole-genome unmatched normal can take days. It is done once per run; to reuse an earlier parse, give its prefix with `--unmatched_normal_nanomonsv /path/hg004.normal` (with `--unmatched_normal_bam`).
+`nanomonsv parse` of a whole-genome unmatched normal can take days. It is done once per distinct normal; to reuse an earlier parse, give its prefix with `--unmatched_normal_nanomonsv /path/hg004.normal` (with `--unmatched_normal_bam`), or in the samplesheet's `unmatched_normal_nanomonsv` column.
 
 > [!WARNING]
 > Give pipeline parameters on the command line or with `-params-file`. Config files given with `-c` can set anything else (resources, executor, containers), but not parameters; see the [nf-core docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
 
 ## Main parameters
 
-| Parameter                      | Default                     | Description                                                                                   |
-| ------------------------------ | --------------------------- | --------------------------------------------------------------------------------------------- |
-| `--input`                      |                             | Samplesheet (see above).                                                                      |
-| `--outdir`                     |                             | Output directory.                                                                             |
-| `--fasta` / `--genome`         |                             | Reference FASTA, or an iGenomes name.                                                         |
-| `--sv_callers`                 | `nanomonsv,savana,severus`  | SV callers to run.                                                                            |
-| `--simple_repeat_bed`          |                             | nanomonsv: simple repeats (bgzipped BED + `.tbi`).                                            |
-| `--nanomonsv_control_panel`    |                             | nanomonsv: prefix of a non-matched control panel (e.g. HPRC).                                 |
-| `--unmatched_normal_bam`       |                             | nanomonsv, tumour-only samples: unmatched normal (e.g. GIAB HG004).                           |
-| `--unmatched_normal_nanomonsv` |                             | Prefix of an earlier `nanomonsv parse` of the unmatched normal.                                |
-| `--savana_contigs`             | all                         | SAVANA: contigs to call on.                                                                   |
-| `--severus_vntr_bed`           |                             | Severus: tandem repeats BED.                                                                  |
-| `--severus_pon`                |                             | Severus, tumour-only samples: panel of normals.                                               |
-| `--sv_pon`                     |                             | Tumour-only samples: SV panel of normals to filter against.                                   |
-| `--sv_pos_tolerance`           | `100`                       | Consensus: maximum breakpoint distance (bp).                                                  |
-| `--sv_len_tolerance`           | `100`                       | Consensus: maximum SV length difference (bp).                                                 |
-| `--sv_min_support`             | `1`                         | Consensus: minimum number of callers per reported SV (filter on `SUPPORT` for stricter sets). |
+| Parameter                      | Default                    | Description                                                                                   |
+| ------------------------------ | -------------------------- | --------------------------------------------------------------------------------------------- |
+| `--input`                      |                            | Samplesheet (see above).                                                                      |
+| `--outdir`                     |                            | Output directory.                                                                             |
+| `--fasta` / `--genome`         |                            | Reference FASTA, or an iGenomes name.                                                         |
+| `--sv_callers`                 | `nanomonsv,savana,severus` | SV callers to run.                                                                            |
+| `--simple_repeat_bed`          |                            | nanomonsv: simple repeats (bgzipped BED + `.tbi`).                                            |
+| `--nanomonsv_control_panel`    |                            | nanomonsv: prefix of a non-matched control panel (e.g. HPRC).                                 |
+| `--unmatched_normal_bam`       |                            | nanomonsv, tumour-only samples: unmatched normal (e.g. GIAB HG004).                           |
+| `--unmatched_normal_nanomonsv` |                            | Prefix of an earlier `nanomonsv parse` of the unmatched normal.                               |
+| `--savana_contigs`             | all                        | SAVANA: contigs to call on.                                                                   |
+| `--severus_vntr_bed`           |                            | Severus: tandem repeats BED.                                                                  |
+| `--severus_pon`                |                            | Severus, tumour-only samples: panel of normals.                                               |
+| `--sv_pon`                     |                            | Tumour-only samples: SV panel of normals to filter against.                                   |
+| `--sv_pos_tolerance`           | `100`                      | Consensus: maximum breakpoint distance (bp).                                                  |
+| `--sv_len_tolerance`           | `100`                      | Consensus: maximum SV length difference (bp).                                                 |
+| `--sv_min_support`             | `1`                        | Consensus: minimum number of callers per reported SV (filter on `SUPPORT` for stricter sets). |
 
 Run `nextflow run silkrp/nanosomatic --help` for all parameters, and see [usage](docs/usage.md) for details.
 

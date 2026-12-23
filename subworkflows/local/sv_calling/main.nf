@@ -4,7 +4,8 @@
 //
 // Matched samples (tumour + normal): each caller compares the tumour against its normal.
 // Tumour-only samples: each caller runs in its tumour-only mode
-//   - nanomonsv: against --unmatched_normal_bam (e.g. GIAB HG004), if given
+//   - nanomonsv: against the sample's unmatched normal (samplesheet unmatched_normal_bam, or
+//                --unmatched_normal_bam; e.g. GIAB HG004/HG003 to match the sample's sex), if given
 //   - SAVANA:    savana to (tumour-only model)
 //   - Severus:   with the Severus panel of normals (--severus_pon)
 // and the calls are then filtered against a panel of normals (--sv_pon) and, if given, the
@@ -34,7 +35,8 @@ workflow SV_CALLING {
 
     take:
     ch_samples   // channel: [ meta, tumour_bam, tumour_bai, normal_bam, normal_bai, phased_vcf, sr_somatic_vcf, sr_germline_vcf ]
-                 //          (meta.matched: true when a normal is given; missing files are [])
+                 //          (meta.matched: true when a normal is given; meta.unmatched_normal: [bam, bai, parse
+                 //          prefix] for tumour-only samples with an unmatched normal; missing files are [])
     ch_fasta     // channel: value [ meta, fasta, fai ]
     callers      // list: SV callers to run (nanomonsv, savana, severus)
 
@@ -60,23 +62,31 @@ workflow SV_CALLING {
             reads
         }
 
-        // Unmatched normal for tumour-only samples: parsed once (unless already parsed)
-        def ch_unmatched_control = channel.empty()
-        if (params.unmatched_normal_bam) {
-            def bam = file(params.unmatched_normal_bam, checkIfExists: true)
-            def bai = file(params.unmatched_normal_bai ?: "${params.unmatched_normal_bam}.bai", checkIfExists: true)
-            if (params.unmatched_normal_nanomonsv) {
-                def prefix = file(params.unmatched_normal_nanomonsv)
-                def parsed = nanomonsvParseSuffixes().collect { suffix -> file("${prefix}.${suffix}", checkIfExists: true) }
-                ch_unmatched_control = channel.value([[id: prefix.name], bam, bai, parsed])
-            } else {
-                ch_parse_in = ch_parse_in.mix(
-                    ch_branched.tumour_only.take(1).map { _row ->
-                        [[id: 'unmatched_normal', sample: null, role: 'unmatched'], bam, bai]
-                    }
-                )
+        // Unmatched normals of the tumour-only samples (meta.unmatched_normal: [bam, bai, parse
+        // prefix]): each distinct BAM is parsed once, unless an earlier parse is given
+        def ch_unmatched = ch_branched.tumour_only
+            .filter { meta, _tb, _ti, _nb, _ni, _pv, _srs, _srg -> meta.unmatched_normal }
+            .map { meta, _tb, _ti, _nb, _ni, _pv, _srs, _srg -> meta.unmatched_normal }
+            .unique()
+            .map { bam, bai, prefix -> [bam, bai, prefix ?: ''] }
+            .groupTuple()
+            .map { bam, bais, prefixes ->
+                if (bais.unique().size() > 1 || prefixes.unique().size() > 1) {
+                    error("Unmatched normal ${bam} is given with different indexes or nanomonsv parse prefixes in the samplesheet; use the same for every sample.")
+                }
+                [bam, bais[0], prefixes[0]]
             }
-        }
+            .branch { _bam, _bai, prefix ->
+                parsed: prefix
+                to_parse: true
+            }
+
+        // Parse prefix: <BAM name>_unmatched (e.g. HG004_unmatched)
+        ch_parse_in = ch_parse_in.mix(
+            ch_unmatched.to_parse.map { bam, bai, _prefix ->
+                [[id: "${file(bam).baseName}_unmatched", sample: bam, bai: bai, role: 'unmatched'], file(bam), file(bai)]
+            }
+        )
 
         NANOMONSV_PARSE(ch_parse_in)
 
@@ -95,11 +105,15 @@ workflow SV_CALLING {
                 unmatched: meta.role == 'unmatched'
             }
 
-        if (params.unmatched_normal_bam && !params.unmatched_normal_nanomonsv) {
-            ch_unmatched_control = ch_parsed.unmatched
-                .map { meta, files -> [[id: meta.id], file(params.unmatched_normal_bam), file(params.unmatched_normal_bai ?: "${params.unmatched_normal_bam}.bai"), files] }
-                .first()
-        }
+        // [ unmatched BAM path, control meta, bam, bai, parsed files ]
+        def ch_unmatched_control = ch_unmatched.parsed
+            .map { bam, bai, prefix ->
+                def parsed = nanomonsvParseSuffixes().collect { suffix -> file("${prefix}.${suffix}", checkIfExists: true) }
+                [bam, [id: file(prefix).name], file(bam), file(bai), parsed]
+            }
+            .mix(
+                ch_parsed.unmatched.map { meta, files -> [meta.sample, [id: meta.id], file(meta.sample), file(meta.bai), files] }
+            )
 
         def ch_tumour = ch_samples
             .map { meta, tb, ti, nb, ni, _pv, _srs, _srg -> [meta.id, meta, tb, ti, nb, ni] }
@@ -113,12 +127,19 @@ workflow SV_CALLING {
             .join(ch_parsed.normal.map { meta, files -> [meta.sample, [id: meta.id], files] }, failOnMismatch: true, failOnDuplicate: true)
             .map { _id, meta, tb, ti, nb, ni, tfiles, nmeta, nfiles -> [[meta, tb, ti, tfiles], [nmeta, nb, ni, nfiles]] }
 
-        def ch_tumour_only_get = params.unmatched_normal_bam
-            ? ch_tumour.tumour_only
-                .combine(ch_unmatched_control)
-                .map { _id, meta, tb, ti, _nb, _ni, tfiles, cmeta, cb, ci, cfiles -> [[meta, tb, ti, tfiles], [cmeta, cb, ci, cfiles]] }
-            : ch_tumour.tumour_only
-                .map { _id, meta, tb, ti, _nb, _ni, tfiles -> [[meta, tb, ti, tfiles], [[id: 'no_control'], [], [], []]] }
+        // Tumour-only samples: against their unmatched normal, or with no control if none
+        def ch_tumour_only = ch_tumour.tumour_only.branch { _id, meta, _tb, _ti, _nb, _ni, _files ->
+            with_control: meta.unmatched_normal
+            no_control: true
+        }
+        def ch_tumour_only_get = ch_tumour_only.with_control
+            .map { _id, meta, tb, ti, _nb, _ni, tfiles -> [meta.unmatched_normal[0], meta, tb, ti, tfiles] }
+            .combine(ch_unmatched_control, by: 0)
+            .map { _bam, meta, tb, ti, tfiles, cmeta, cb, ci, cfiles -> [[meta, tb, ti, tfiles], [cmeta, cb, ci, cfiles]] }
+            .mix(
+                ch_tumour_only.no_control
+                    .map { _id, meta, tb, ti, _nb, _ni, tfiles -> [[meta, tb, ti, tfiles], [[id: 'no_control'], [], [], []]] }
+            )
 
         def ch_get = ch_matched_get.mix(ch_tumour_only_get).multiMap { tumour, control ->
             tumour: tumour
