@@ -10,3 +10,8 @@ multiqc/multiqc_report.html
 pipeline_info/*.{html,json,txt,yml}
 svs/callers/**
 svs/somatic/*/*.vcf.gz{,.tbi}
+# contain SAVANA call IDs, which change from run to run: snapshotted with the IDs removed
+# (TestData.withoutSavanaIds)
+svs/somatic/*/*.savana.somatic.bedpe
+svs/consensus/*.{txt,bedpe}
+svs/consensus_with_sr/*.{txt,bedpe}

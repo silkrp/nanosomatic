@@ -56,20 +56,20 @@ workflow NANOSOMATIC {
     SV_CALLING(ch_samplesheet, ch_fasta, svCallers())
 
     //
-    // Consensus calls of all samples in one file (header kept once)
+    // Consensus calls of all samples in one file (header kept once), in sample order
     //
     SV_CALLING.out.consensus_txt
         .map { _meta, txt -> txt }
-        .collectFile(name: 'cohort.consensus.somatic.svs.txt', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/svs/consensus")
+        .collectFile(name: 'cohort.consensus.somatic.svs.txt', keepHeader: true, skip: 1, sort: { f -> f.name }, storeDir: "${outdir}/svs/consensus")
     SV_CALLING.out.consensus_bedpe
         .map { _meta, bedpe -> bedpe }
-        .collectFile(name: 'cohort.consensus.somatic.svs.bedpe', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/svs/consensus")
+        .collectFile(name: 'cohort.consensus.somatic.svs.bedpe', keepHeader: true, skip: 1, sort: { f -> f.name }, storeDir: "${outdir}/svs/consensus")
     SV_CALLING.out.consensus_sr_txt
         .map { _meta, txt -> txt }
-        .collectFile(name: 'cohort.consensus_with_sr.somatic.svs.txt', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/svs/consensus_with_sr")
+        .collectFile(name: 'cohort.consensus_with_sr.somatic.svs.txt', keepHeader: true, skip: 1, sort: { f -> f.name }, storeDir: "${outdir}/svs/consensus_with_sr")
     SV_CALLING.out.consensus_sr_bedpe
         .map { _meta, bedpe -> bedpe }
-        .collectFile(name: 'cohort.consensus_with_sr.somatic.svs.bedpe', keepHeader: true, skip: 1, sort: true, storeDir: "${outdir}/svs/consensus_with_sr")
+        .collectFile(name: 'cohort.consensus_with_sr.somatic.svs.bedpe', keepHeader: true, skip: 1, sort: { f -> f.name }, storeDir: "${outdir}/svs/consensus_with_sr")
 
     //
     // Collate and save software versions

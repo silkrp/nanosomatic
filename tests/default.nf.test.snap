@@ -38,8 +38,8 @@
                     "pandas": "2.2.3"
                 },
                 "SV_FILTER": {
-                    "bcftools": 1.22,
-                    "pysam": "0.23.3"
+                    "bcftools": 1.25,
+                    "pysam": "0.24.1"
                 },
                 "VCF_TO_BEDPE": {
                     "structuralvariantannotation": "1.26.0"
@@ -147,26 +147,142 @@
             ],
             [
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
-                "MATCHED.consensus.somatic.svs.bedpe:md5,bb7421c5937e0abb46aeaca5d2ec12a8",
-                "MATCHED.consensus.somatic.svs.txt:md5,efe2abdc545cc18a1242103929549553",
-                "TUMOUR_ONLY.consensus.somatic.svs.bedpe:md5,52ec5caa67d443fb545e35fd251804f3",
-                "TUMOUR_ONLY.consensus.somatic.svs.txt:md5,bed9183ee0e1252080de48393e7af6c1",
-                "cohort.consensus.somatic.svs.bedpe:md5,5d515892ed5159ed066bfe6b761e155a",
-                "cohort.consensus.somatic.svs.txt:md5,a93a228044d2391423ea501e5e40c867",
-                "TUMOUR_ONLY.consensus_with_sr.somatic.svs.bedpe:md5,b1714806a9f8a2ab2051471f9f957ddf",
-                "TUMOUR_ONLY.consensus_with_sr.somatic.svs.txt:md5,729c3660b1c32e87addf881d21e0ac87",
-                "cohort.consensus_with_sr.somatic.svs.bedpe:md5,b1714806a9f8a2ab2051471f9f957ddf",
-                "cohort.consensus_with_sr.somatic.svs.txt:md5,729c3660b1c32e87addf881d21e0ac87",
                 "MATCHED.nanomonsv.somatic.bedpe:md5,3c8438654f7497d3fc0c3861d61d8f0b",
-                "MATCHED.savana.somatic.bedpe:md5,ae4486f7ac2974f01584767c90aa4c14",
                 "MATCHED.severus.somatic.bedpe:md5,3ee6568257b6cab85aac7bdef8024c0b",
                 "TUMOUR_ONLY.nanomonsv.somatic.bedpe:md5,684511d04731d65d579acee4878437af",
-                "TUMOUR_ONLY.savana.somatic.bedpe:md5,3d59a29d436b4be376a536b77475e2c2",
                 "TUMOUR_ONLY.severus.somatic.bedpe:md5,920d288b0347d7c3e8f32690a54c84f2",
                 "TUMOUR_ONLY.short_read.somatic.bedpe:md5,86c1850587b46ace0c12bf48078bcd75"
-            ]
+            ],
+            {
+                "svs/consensus/MATCHED.consensus.somatic.svs.bedpe": [
+                    "#chrom1\tstart1\tend1\tchrom2\tstart2\tend2\tname\tscore\tstrand1\tstrand2\tsvtype\tsupport\tsources\tsv_ids\tsamples\tcallers\tstrands",
+                    "chr1\t29998\t29999\tchr1\t34998\t35000\tCONSENSUS_SV_1\t3\t.\t.\tDEL\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_0,ID,severus_DEL0\tMATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SEVERUS\t+-,+-,+-",
+                    "chr1\t59997\t60001\tchr1\t69999\t70001\tCONSENSUS_SV_2\t3\t.\t.\tINV\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_1_0,ID,ID,severus_INV1\tMATCHED,MATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SAVANA,SEVERUS\t++,++,--,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tCONSENSUS_SV_3\t1\t.\t.\tINV\t1\tMATCHED.severus.somatic.bedpe\tseverus_INV1\tMATCHED\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tCONSENSUS_SV_4\t1\t.\t.\tINV\t1\tMATCHED.nanomonsv.somatic.bedpe\tr_2_0\tMATCHED\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCONSENSUS_SV_5\t3\t.\t.\tCTX\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tMATCHED,MATCHED,MATCHED,MATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCONSENSUS_SV_6\t1\t.\t.\tCTX\t1\tMATCHED.nanomonsv.somatic.bedpe\tr_3_0\tMATCHED\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tCONSENSUS_SV_7\t2\t.\t.\tDUP\t2\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_5,severus_DUP3\tMATCHED,MATCHED\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus/MATCHED.consensus.somatic.svs.txt": [
+                    "CHR1\tPOS1\tEND1\tCHR2\tPOS2\tEND2\tSVTYPE\tLENGTH\tSUPPORT\tSOURCES\tSV_IDS\tSAMPLES\tCALLERS\tSTRANDS",
+                    "chr1\t29998\t29999\tchr1\t34998\t35000\tDEL\t5001\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_0,ID,severus_DEL0\tMATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SEVERUS\t+-,+-,+-",
+                    "chr1\t59997\t60001\tchr1\t69999\t70001\tINV\t10001\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_1_0,ID,ID,severus_INV1\tMATCHED,MATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SAVANA,SEVERUS\t++,++,--,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tINV\t10002\t1\tMATCHED.severus.somatic.bedpe\tseverus_INV1\tMATCHED\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tINV\t10000\t1\tMATCHED.nanomonsv.somatic.bedpe\tr_2_0\tMATCHED\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCTX\t0\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tMATCHED,MATCHED,MATCHED,MATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCTX\t0\t1\tMATCHED.nanomonsv.somatic.bedpe\tr_3_0\tMATCHED\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tDUP\t3000\t2\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_5,severus_DUP3\tMATCHED,MATCHED\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus/TUMOUR_ONLY.consensus.somatic.svs.bedpe": [
+                    "#chrom1\tstart1\tend1\tchrom2\tstart2\tend2\tname\tscore\tstrand1\tstrand2\tsvtype\tsupport\tsources\tsv_ids\tsamples\tcallers\tstrands",
+                    "chr1\t29998\t29999\tchr1\t34998\t35000\tCONSENSUS_SV_1\t3\t.\t.\tDEL\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_0,ID,severus_DEL0\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS\t+-,+-,+-",
+                    "chr1\t59997\t60000\tchr1\t69999\t70000\tCONSENSUS_SV_2\t2\t.\t.\tINV\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_1_0,severus_INV1\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t++,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tCONSENSUS_SV_3\t1\t.\t.\tINV\t1\tTUMOUR_ONLY.severus.somatic.bedpe\tseverus_INV1\tTUMOUR_ONLY\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tCONSENSUS_SV_4\t1\t.\t.\tINV\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_2_0\tTUMOUR_ONLY\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCONSENSUS_SV_5\t3\t.\t.\tCTX\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCONSENSUS_SV_6\t1\t.\t.\tCTX\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_3_0\tTUMOUR_ONLY\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tCONSENSUS_SV_7\t2\t.\t.\tDUP\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_5,severus_DUP3\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus/TUMOUR_ONLY.consensus.somatic.svs.txt": [
+                    "CHR1\tPOS1\tEND1\tCHR2\tPOS2\tEND2\tSVTYPE\tLENGTH\tSUPPORT\tSOURCES\tSV_IDS\tSAMPLES\tCALLERS\tSTRANDS",
+                    "chr1\t29998\t29999\tchr1\t34998\t35000\tDEL\t5001\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_0,ID,severus_DEL0\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS\t+-,+-,+-",
+                    "chr1\t59997\t60000\tchr1\t69999\t70000\tINV\t10002\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_1_0,severus_INV1\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t++,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tINV\t10002\t1\tTUMOUR_ONLY.severus.somatic.bedpe\tseverus_INV1\tTUMOUR_ONLY\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tINV\t10000\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_2_0\tTUMOUR_ONLY\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCTX\t0\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCTX\t0\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_3_0\tTUMOUR_ONLY\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tDUP\t3000\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_5,severus_DUP3\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus/cohort.consensus.somatic.svs.bedpe": [
+                    "#chrom1\tstart1\tend1\tchrom2\tstart2\tend2\tname\tscore\tstrand1\tstrand2\tsvtype\tsupport\tsources\tsv_ids\tsamples\tcallers\tstrands",
+                    "chr1\t29998\t29999\tchr1\t34998\t35000\tCONSENSUS_SV_1\t3\t.\t.\tDEL\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_0,ID,severus_DEL0\tMATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SEVERUS\t+-,+-,+-",
+                    "chr1\t59997\t60001\tchr1\t69999\t70001\tCONSENSUS_SV_2\t3\t.\t.\tINV\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_1_0,ID,ID,severus_INV1\tMATCHED,MATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SAVANA,SEVERUS\t++,++,--,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tCONSENSUS_SV_3\t1\t.\t.\tINV\t1\tMATCHED.severus.somatic.bedpe\tseverus_INV1\tMATCHED\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tCONSENSUS_SV_4\t1\t.\t.\tINV\t1\tMATCHED.nanomonsv.somatic.bedpe\tr_2_0\tMATCHED\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCONSENSUS_SV_5\t3\t.\t.\tCTX\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tMATCHED,MATCHED,MATCHED,MATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCONSENSUS_SV_6\t1\t.\t.\tCTX\t1\tMATCHED.nanomonsv.somatic.bedpe\tr_3_0\tMATCHED\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tCONSENSUS_SV_7\t2\t.\t.\tDUP\t2\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_5,severus_DUP3\tMATCHED,MATCHED\tNANOMONSV,SEVERUS\t-+,-+",
+                    "chr1\t29998\t29999\tchr1\t34998\t35000\tCONSENSUS_SV_1\t3\t.\t.\tDEL\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_0,ID,severus_DEL0\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS\t+-,+-,+-",
+                    "chr1\t59997\t60000\tchr1\t69999\t70000\tCONSENSUS_SV_2\t2\t.\t.\tINV\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_1_0,severus_INV1\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t++,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tCONSENSUS_SV_3\t1\t.\t.\tINV\t1\tTUMOUR_ONLY.severus.somatic.bedpe\tseverus_INV1\tTUMOUR_ONLY\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tCONSENSUS_SV_4\t1\t.\t.\tINV\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_2_0\tTUMOUR_ONLY\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCONSENSUS_SV_5\t3\t.\t.\tCTX\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCONSENSUS_SV_6\t1\t.\t.\tCTX\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_3_0\tTUMOUR_ONLY\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tCONSENSUS_SV_7\t2\t.\t.\tDUP\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_5,severus_DUP3\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus/cohort.consensus.somatic.svs.txt": [
+                    "CHR1\tPOS1\tEND1\tCHR2\tPOS2\tEND2\tSVTYPE\tLENGTH\tSUPPORT\tSOURCES\tSV_IDS\tSAMPLES\tCALLERS\tSTRANDS",
+                    "chr1\t29998\t29999\tchr1\t34998\t35000\tDEL\t5001\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_0,ID,severus_DEL0\tMATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SEVERUS\t+-,+-,+-",
+                    "chr1\t59997\t60001\tchr1\t69999\t70001\tINV\t10001\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_1_0,ID,ID,severus_INV1\tMATCHED,MATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SAVANA,SEVERUS\t++,++,--,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tINV\t10002\t1\tMATCHED.severus.somatic.bedpe\tseverus_INV1\tMATCHED\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tINV\t10000\t1\tMATCHED.nanomonsv.somatic.bedpe\tr_2_0\tMATCHED\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCTX\t0\t3\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.savana.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tMATCHED,MATCHED,MATCHED,MATCHED,MATCHED,MATCHED\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCTX\t0\t1\tMATCHED.nanomonsv.somatic.bedpe\tr_3_0\tMATCHED\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tDUP\t3000\t2\tMATCHED.nanomonsv.somatic.bedpe,MATCHED.severus.somatic.bedpe\tr_5,severus_DUP3\tMATCHED,MATCHED\tNANOMONSV,SEVERUS\t-+,-+",
+                    "chr1\t29998\t29999\tchr1\t34998\t35000\tDEL\t5001\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_0,ID,severus_DEL0\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS\t+-,+-,+-",
+                    "chr1\t59997\t60000\tchr1\t69999\t70000\tINV\t10002\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_1_0,severus_INV1\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t++,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tINV\t10002\t1\tTUMOUR_ONLY.severus.somatic.bedpe\tseverus_INV1\tTUMOUR_ONLY\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tINV\t10000\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_2_0\tTUMOUR_ONLY\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCTX\t0\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCTX\t0\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_3_0\tTUMOUR_ONLY\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tDUP\t3000\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_5,severus_DUP3\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus_with_sr/TUMOUR_ONLY.consensus_with_sr.somatic.svs.bedpe": [
+                    "#chrom1\tstart1\tend1\tchrom2\tstart2\tend2\tname\tscore\tstrand1\tstrand2\tsvtype\tsupport\tsources\tsv_ids\tsamples\tcallers\tstrands",
+                    "chr1\t29998\t30000\tchr1\t34998\t35001\tCONSENSUS_SV_1\t4\t.\t.\tDEL\t4\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe,TUMOUR_ONLY.short_read.somatic.bedpe\tr_0,ID,severus_DEL0,sr_somatic_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SHORT_READ\t+-,+-,+-,+-",
+                    "chr1\t59997\t60000\tchr1\t69999\t70000\tCONSENSUS_SV_2\t2\t.\t.\tINV\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_1_0,severus_INV1\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t++,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tCONSENSUS_SV_3\t1\t.\t.\tINV\t1\tTUMOUR_ONLY.severus.somatic.bedpe\tseverus_INV1\tTUMOUR_ONLY\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tCONSENSUS_SV_4\t1\t.\t.\tINV\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_2_0\tTUMOUR_ONLY\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCONSENSUS_SV_5\t3\t.\t.\tCTX\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCONSENSUS_SV_6\t1\t.\t.\tCTX\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_3_0\tTUMOUR_ONLY\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tCONSENSUS_SV_7\t2\t.\t.\tDUP\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_5,severus_DUP3\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus_with_sr/TUMOUR_ONLY.consensus_with_sr.somatic.svs.txt": [
+                    "CHR1\tPOS1\tEND1\tCHR2\tPOS2\tEND2\tSVTYPE\tLENGTH\tSUPPORT\tSOURCES\tSV_IDS\tSAMPLES\tCALLERS\tSTRANDS",
+                    "chr1\t29998\t30000\tchr1\t34998\t35001\tDEL\t5001\t4\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe,TUMOUR_ONLY.short_read.somatic.bedpe\tr_0,ID,severus_DEL0,sr_somatic_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SHORT_READ\t+-,+-,+-,+-",
+                    "chr1\t59997\t60000\tchr1\t69999\t70000\tINV\t10002\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_1_0,severus_INV1\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t++,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tINV\t10002\t1\tTUMOUR_ONLY.severus.somatic.bedpe\tseverus_INV1\tTUMOUR_ONLY\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tINV\t10000\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_2_0\tTUMOUR_ONLY\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCTX\t0\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCTX\t0\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_3_0\tTUMOUR_ONLY\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tDUP\t3000\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_5,severus_DUP3\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus_with_sr/cohort.consensus_with_sr.somatic.svs.bedpe": [
+                    "#chrom1\tstart1\tend1\tchrom2\tstart2\tend2\tname\tscore\tstrand1\tstrand2\tsvtype\tsupport\tsources\tsv_ids\tsamples\tcallers\tstrands",
+                    "chr1\t29998\t30000\tchr1\t34998\t35001\tCONSENSUS_SV_1\t4\t.\t.\tDEL\t4\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe,TUMOUR_ONLY.short_read.somatic.bedpe\tr_0,ID,severus_DEL0,sr_somatic_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SHORT_READ\t+-,+-,+-,+-",
+                    "chr1\t59997\t60000\tchr1\t69999\t70000\tCONSENSUS_SV_2\t2\t.\t.\tINV\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_1_0,severus_INV1\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t++,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tCONSENSUS_SV_3\t1\t.\t.\tINV\t1\tTUMOUR_ONLY.severus.somatic.bedpe\tseverus_INV1\tTUMOUR_ONLY\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tCONSENSUS_SV_4\t1\t.\t.\tINV\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_2_0\tTUMOUR_ONLY\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCONSENSUS_SV_5\t3\t.\t.\tCTX\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCONSENSUS_SV_6\t1\t.\t.\tCTX\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_3_0\tTUMOUR_ONLY\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tCONSENSUS_SV_7\t2\t.\t.\tDUP\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_5,severus_DUP3\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/consensus_with_sr/cohort.consensus_with_sr.somatic.svs.txt": [
+                    "CHR1\tPOS1\tEND1\tCHR2\tPOS2\tEND2\tSVTYPE\tLENGTH\tSUPPORT\tSOURCES\tSV_IDS\tSAMPLES\tCALLERS\tSTRANDS",
+                    "chr1\t29998\t30000\tchr1\t34998\t35001\tDEL\t5001\t4\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe,TUMOUR_ONLY.short_read.somatic.bedpe\tr_0,ID,severus_DEL0,sr_somatic_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SHORT_READ\t+-,+-,+-,+-",
+                    "chr1\t59997\t60000\tchr1\t69999\t70000\tINV\t10002\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_1_0,severus_INV1\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t++,++",
+                    "chr1\t59998\t59999\tchr1\t70000\t70001\tINV\t10002\t1\tTUMOUR_ONLY.severus.somatic.bedpe\tseverus_INV1\tTUMOUR_ONLY\tSEVERUS\t--",
+                    "chr1\t60000\t60001\tchr1\t70000\t70001\tINV\t10000\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_2_0\tTUMOUR_ONLY\tNANOMONSV\t--",
+                    "chr1\t109998\t110002\tchr2\t99998\t100001\tCTX\t0\t3\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.savana.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_4_0,ID,severus_BND5_2,severus_BND5_1,severus_BND4_2,severus_BND4_1\tTUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SAVANA,SEVERUS,SEVERUS,SEVERUS,SEVERUS\t+-,+-,-+,-+,++,++",
+                    "chr1\t110001\t110002\tchr2\t100000\t100001\tCTX\t0\t1\tTUMOUR_ONLY.nanomonsv.somatic.bedpe\tr_3_0\tTUMOUR_ONLY\tNANOMONSV\t-+",
+                    "chr2\t39999\t40001\tchr2\t42999\t43000\tDUP\t3000\t2\tTUMOUR_ONLY.nanomonsv.somatic.bedpe,TUMOUR_ONLY.severus.somatic.bedpe\tr_5,severus_DUP3\tTUMOUR_ONLY,TUMOUR_ONLY\tNANOMONSV,SEVERUS\t-+,-+"
+                ],
+                "svs/somatic/MATCHED/MATCHED.savana.somatic.bedpe": [
+                    "chrom1\tstart1\tend1\tchrom2\tstart2\tend2\tname\tscore\tstrand1\tstrand2\tsvtype\tid\tsample\tcaller",
+                    "chr1\t29998\t29999\tchr1\t34998\t34999\tID\t\t+\t-\tDEL\tID\tMATCHED\tSAVANA",
+                    "chr1\t59999\t60000\tchr1\t70000\t70001\tID\t\t+\t+\tINV\tID\tMATCHED\tSAVANA",
+                    "chr1\t60000\t60001\tchr1\t69999\t70000\tID\t\t-\t-\tINV\tID\tMATCHED\tSAVANA",
+                    "chr1\t110001\t110002\tchr2\t99998\t99999\tID\t\t+\t-\tCTX\tID\tMATCHED\tSAVANA"
+                ],
+                "svs/somatic/TUMOUR_ONLY/TUMOUR_ONLY.savana.somatic.bedpe": [
+                    "chrom1\tstart1\tend1\tchrom2\tstart2\tend2\tname\tscore\tstrand1\tstrand2\tsvtype\tid\tsample\tcaller",
+                    "chr1\t29998\t29999\tchr1\t34998\t34999\tID\t\t+\t-\tDEL\tID\tTUMOUR_ONLY\tSAVANA",
+                    "chr1\t110001\t110002\tchr2\t99998\t99999\tID\t\t+\t-\tCTX\tID\tTUMOUR_ONLY\tSAVANA"
+                ]
+            }
         ],
-        "timestamp": "2026-12-18T16:44:47.161003",
+        "timestamp": "2026-12-23T11:28:42.400986",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.8"

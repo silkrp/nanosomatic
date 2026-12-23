@@ -22,6 +22,11 @@ Changes from the benchmarking scripts this pipeline is based on (`benchmarking/s
 - The annotators failed on records with missing multi-value FORMAT fields (e.g. nanomonsv 0.9's `VR_HP_BP1` for the control). Such values are now left missing.
 - The annotators sorted the panel again for every variant; each chromosome's panel is now sorted once (same output, much faster).
 
+Pipeline:
+
+- Cohort consensus files (`cohort.consensus*.svs.{txt,bedpe}`) are now in sample order; before, the samples were in the order their consensus finished, so rows of different samples at the same position could swap between runs.
+- Tests: SAVANA numbers its calls in the order its parallel workers finish, so its call IDs differ between runs. The test snapshot now records the SAVANA and consensus files with the IDs removed, instead of their md5, so it is stable.
+
 ### `Dependencies`
 
 | Tool                        | Version |
@@ -29,8 +34,8 @@ Changes from the benchmarking scripts this pipeline is based on (`benchmarking/s
 | nanomonsv                   | 0.9.0   |
 | SAVANA                      | 1.3.8   |
 | Severus                     | 1.7     |
-| bcftools                    | 1.22    |
-| pysam                       | 0.23.3  |
+| bcftools                    | 1.25    |
+| pysam                       | 0.24.1  |
 | StructuralVariantAnnotation | 1.26.0  |
 
 ### `Deprecated`
