@@ -4,8 +4,8 @@ process SV_CONSENSUS {
 
     conda "${moduleDir}/environment.yml"
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'oras://community.wave.seqera.io/library/bcftools_htslib_pysam_pandas_python:8290de3397ff1e23'
-        : 'community.wave.seqera.io/library/bcftools_htslib_pysam_pandas_python:ea9a878ee10acc19'}"
+        ? 'oras://community.wave.seqera.io/library/bcftools_htslib_pysam_pandas_python:c7b79d088bc6fee6'
+        : 'community.wave.seqera.io/library/bcftools_htslib_pysam_pandas_python:ea02b234f1a24a2e'}"
 
     input:
     tuple val(meta), path(bedpes)
