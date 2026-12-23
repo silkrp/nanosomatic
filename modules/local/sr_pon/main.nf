@@ -22,8 +22,10 @@ process SR_PON {
     // vcf_sr_annotator.py reads (used to remove germline SVs from tumour-only calls)
     prefix = task.ext.prefix ?: "${meta.id}.short_read_germline"
     """
-    # uncompressed copy: R reads bgzipped VCFs only, and the input may be plain gzip
-    gzip -cdf ${vcf} > short_read_germline.vcf
+    # uncompressed copy: R reads bgzipped VCFs only, and the input may be plain gzip. Done in R
+    # because the Singularity image has no gzip; gzfile() also reads uncompressed files.
+    Rscript -e 'a <- commandArgs(TRUE); con <- gzfile(a[1]); writeLines(readLines(con), a[2]); close(con)' \
+        ${vcf} short_read_germline.vcf
     pon_from_vcf.R short_read_germline.vcf ${prefix}.tsv.gz
     rm short_read_germline.vcf
     """
@@ -31,6 +33,6 @@ process SR_PON {
     stub:
     prefix = task.ext.prefix ?: "${meta.id}.short_read_germline"
     """
-    echo "" | gzip > ${prefix}.tsv.gz
+    touch ${prefix}.tsv.gz
     """
 }
